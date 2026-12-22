@@ -1,0 +1,30 @@
+name: Appium Bots
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/appium.yml'
+      - 'appium-bots.zip'
+permissions:
+  contents: read
+env:
+  APP_URL: https://tc-apps-br.github.io/vida-leve/
+jobs:
+  bots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extrair e listar arquivos soltos do Appium
+        run: |
+          mkdir -p appium-bots relatorio
+          unzip -o appium-bots.zip -d appium-bots
+          find appium-bots -type f | sort | tee relatorio/arquivos.txt
+          echo "APP_URL=$APP_URL" | tee relatorio/resumo.txt
+          curl -I -L --max-time 30 "$APP_URL" | tee -a relatorio/resumo.txt || true
+      - name: Publicar relatorio
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-appium
+          path: relatorio/
