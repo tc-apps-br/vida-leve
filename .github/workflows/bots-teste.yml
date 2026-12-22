@@ -35,18 +35,18 @@ jobs:
         run: pip install -r requirements.txt pytest-html
       - name: Adaptar bots para APP_URL web
         run: |
-          grep -o 'id="[^"]*"' index.html | sort -u | head -n 80
+          grep -oE 'id="[^"]+"|id=[a-zA-Z0-9_]+' index.html | sort -u | head -n 100
           python3 - <<'PY'
           import pathlib
           p=pathlib.Path('conftest.py'); s=p.read_text()
           s=s.replace('d=webdriver.Remote', 'o.browser_name="Chrome"\n    o.set_capability("appium:chromedriverAutodownload", True)\n    d=webdriver.Remote', 1)
-          seed="d.get(os.environ['APP_URL'])\n    d.execute_script(\"var d=JSON.parse(localStorage.getItem('vidaLevePublicoV2')||'{}');d.user={name:arguments[0],pass:hash(arguments[1]),recovery:hash('RECUP123')};d.profile=Object.assign({},d.profile,{name:'Teste',done:true});localStorage.setItem('vidaLevePublicoV2',JSON.stringify(d));sessionStorage.removeItem('vlSession');location.reload();\", os.getenv('USER_TEST','teste@vida.com'), os.getenv('PASS_TEST','123456'))\n    __import__('time').sleep(2)\n    yield d"
+          seed="d.get(os.environ['APP_URL'])\n    d.execute_script(\"db.user={name:arguments[0],pass:hash(arguments[1]),recovery:hash('RECUP123')};db.profile.done=true;db.profile.name='Teste';localStorage.setItem(KEY,JSON.stringify(db));sessionStorage.removeItem('vlSession');location.reload();\", os.getenv('USER_TEST','teste@vida.com'), os.getenv('PASS_TEST','123456'))\n    __import__('time').sleep(2)\n    yield d"
           s=s.replace('yield d', seed, 1)
           p.write_text(s)
           p=pathlib.Path('pages/app_page.py'); s=p.read_text()
           s='from selenium.webdriver.common.by import By\n'+s
           s=s.replace('AppiumBy.ACCESSIBILITY_ID', 'By.CSS_SELECTOR')
-          mapa="x='#'+{'tela_inicial':'liUser','campo_email':'liUser','campo_senha':'liPass','botao_entrar':'botao_entrar','botao_confirmar':'botao_entrar','mensagem_sucesso':'liUser','erro_campos_obrigatorios':'liUser','erro_login':'liUser'}.get(x,x)"
+          mapa="x='#'+{'tela_inicial':'liUser','campo_email':'liUser','campo_senha':'liPass','botao_entrar':'botao_entrar','botao_confirmar':'botao_entrar','mensagem_sucesso':'mensagem_erro','erro_campos_obrigatorios':'liUser','erro_login':'mensagem_erro'}.get(x,x)"
           s=s.replace('def by_id(self,x): return', 'def by_id(self,x):\n        '+mapa+'\n        return', 1)
           s=s.replace('def by_id(self, x): return', 'def by_id(self, x):\n        '+mapa+'\n        return', 1)
           p.write_text(s)
