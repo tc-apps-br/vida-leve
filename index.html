@@ -496,5 +496,5 @@ else if(sessionStorage.getItem("vlSession")!=="1"){loginScreen();renderNav()}
 else{render()}
 if(db.profile.done&&db.user&&sessionStorage.getItem("vlSession")==="1")render();
 </script>
-</body>
+<div id="contador_usuarios" style="position:fixed;bottom:8px;left:0;right:0;text-align:center;font-size:12px;opacity:.75;pointer-events:none;z-index:9999"></div><script>(function(){var k='vl_usuario_contado',base='https://abacus.jasoncameron.dev/',path='tc-apps-br-vida-leve/usuarios-anonimos';var novo=!localStorage.getItem(k)&&!navigator.webdriver;fetch(base+(novo?'hit/':'get/')+path).then(function(r){return r.json()}).then(function(d){if(novo)localStorage.setItem(k,'1');var el=document.getElementById('contador_usuarios');if(el&&d&&typeof d.value==='number')el.textContent='Usuarios anonimos: '+d.value.toLocaleString('pt-BR');}).catch(function(){});})();</script></body>
 </html>
