@@ -51,7 +51,7 @@ jobs:
           curl -I -L --max-time 30 "$APP_URL" | tee -a relatorio-resumo.txt || true
       - name: Instalar Appium e driver UiAutomator2
         run: |
-          npm install -g appium@2.11.3
+          npm install -g appium
           appium driver install uiautomator2
       - name: Habilitar KVM
         run: |
