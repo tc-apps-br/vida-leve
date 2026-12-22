@@ -1,1 +1,269 @@
-<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vida Leve</title><body style="font-family:system-ui;text-align:center;padding:40px"><h1>🌿 Vida Leve</h1><p>Aplicativo em preparação.</p></body></html>
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vida Leve</title>
+<meta name="description" content="Registre glicemia, peso, água, remédios e medidas corporais. Seus dados ficam neste aparelho.">
+<style>
+:root{--bg:#f4f7f5;--card:#fff;--text:#17231c;--muted:#66736b;--green:#177245;--green2:#e6f3ec;--red:#b42318;--line:#dfe7e1;--radius:18px}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
+header{background:linear-gradient(135deg,#0f5132,#198754);color:#fff;padding:28px 18px 22px;text-align:center}
+header h1{margin:0;font-size:2rem}header p{margin:8px auto 0;max-width:560px;opacity:.92}
+main{max-width:760px;margin:0 auto;padding:16px 14px 48px;display:grid;gap:16px}
+section{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+h2{margin:0 0 6px;font-size:1.25rem}.hint{color:var(--muted);margin:0 0 14px;font-size:.94rem}
+.big{font-size:2rem;font-weight:800;margin:8px 0}.big small{font-size:1rem;color:var(--muted);font-weight:600}
+form{display:grid;grid-template-columns:1fr 1fr;gap:10px}form .wide{grid-column:1/-1}
+label{display:grid;gap:5px;font-size:.9rem;font-weight:650;color:var(--muted)}
+input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;font:inherit;color:var(--text);background:#fff}
+button{border:0;border-radius:12px;padding:12px 16px;font:inherit;font-weight:750;cursor:pointer;background:var(--green);color:#fff}
+button.secondary{background:var(--green2);color:var(--green)}button.danger{background:#fdecea;color:var(--red);padding:7px 10px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row button{flex:1}
+progress{width:100%;height:16px;accent-color:var(--green)}
+ul{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+li{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);padding-top:10px}
+li small{display:block;color:var(--muted);margin-top:2px}.empty{color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+.check{display:flex;align-items:center;gap:10px}.check input{width:22px;height:22px;accent-color:var(--green)}
+footer{color:var(--muted);text-align:center;font-size:.88rem;padding:0 18px 28px}
+@media(max-width:560px){form{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🌿 Vida Leve</h1>
+  <p>Glicemia, peso, água, remédios e medidas em um só lugar. Seus registros ficam salvos neste aparelho.</p>
+</header>
+
+<main>
+  <section aria-labelledby="glicemia-titulo">
+    <h2 id="glicemia-titulo">🩸 Glicemia</h2>
+    <p class="hint">Registre o valor medido. Confira sempre o número antes de salvar.</p>
+    <div class="big" id="glicemia-ultima">— <small>mg/dL</small></div>
+    <p class="hint" id="glicemia-media">Sem registros ainda.</p>
+    <form id="form-glicemia">
+      <label>Valor (mg/dL)<input id="glicemia-valor" type="number" inputmode="numeric" min="20" max="600" step="1" required placeholder="Ex.: 110"></label>
+      <label>Data e hora<input id="glicemia-data" type="datetime-local" required></label>
+      <button class="wide" type="submit">Salvar glicemia</button>
+    </form>
+    <ul id="lista-glicemia"></ul>
+  </section>
+
+  <section aria-labelledby="peso-titulo">
+    <h2 id="peso-titulo">⚖️ Peso</h2>
+    <p class="hint">Acompanhe sua evolução ao longo do tempo.</p>
+    <div class="big" id="peso-ultimo">— <small>kg</small></div>
+    <form id="form-peso">
+      <label>Peso (kg)<input id="peso-valor" type="number" inputmode="decimal" min="20" max="400" step="0.1" required placeholder="Ex.: 80,5"></label>
+      <label>Data<input id="peso-data" type="date" required></label>
+      <button class="wide" type="submit">Salvar peso</button>
+    </form>
+    <ul id="lista-peso"></ul>
+  </section>
+
+  <section aria-labelledby="agua-titulo">
+    <h2 id="agua-titulo">💧 Água de hoje</h2>
+    <p class="hint">Meta diária de referência: 2.500 ml. Ajuste conforme orientação do seu profissional de saúde.</p>
+    <div class="big"><span id="agua-total">0</span> <small>ml de 2.500 ml</small></div>
+    <progress id="agua-progresso" max="2500" value="0"></progress>
+    <div class="row" style="margin-top:14px">
+      <button type="button" data-agua="250">+ 250 ml</button>
+      <button type="button" data-agua="500">+ 500 ml</button>
+      <button type="button" class="secondary" data-agua="-250">− 250 ml</button>
+    </div>
+  </section>
+
+  <section aria-labelledby="remedios-titulo">
+    <h2 id="remedios-titulo">💊 Remédios</h2>
+    <p class="hint">Cadastre seus remédios e marque quando tomar hoje.</p>
+    <form id="form-remedio">
+      <label>Nome<input id="remedio-nome" type="text" maxlength="80" required placeholder="Nome do remédio"></label>
+      <label>Dose<input id="remedio-dose" type="text" maxlength="40" placeholder="Ex.: 1 comprimido"></label>
+      <label>Horário<input id="remedio-horario" type="time"></label>
+      <button type="submit">Adicionar remédio</button>
+    </form>
+    <ul id="lista-remedios"></ul>
+  </section>
+
+  <section aria-labelledby="medidas-titulo">
+    <h2 id="medidas-titulo">📏 Medidas corporais</h2>
+    <p class="hint">Meça sempre no mesmo lugar, sem apertar a fita.</p>
+    <form id="form-medida">
+      <label>Medida
+        <select id="medida-tipo">
+          <option>Pescoço</option><option>Ombros</option><option>Peito</option>
+          <option selected>Cintura</option><option>Abdômen</option><option>Quadril</option>
+          <option>Braço esquerdo</option><option>Braço direito</option>
+          <option>Coxa esquerda</option><option>Coxa direita</option>
+          <option>Panturrilha esquerda</option><option>Panturrilha direita</option>
+        </select>
+      </label>
+      <label>Valor (cm)<input id="medida-valor" type="number" inputmode="decimal" min="10" max="300" step="0.1" required placeholder="Ex.: 95"></label>
+      <label>Data<input id="medida-data" type="date" required></label>
+      <button type="submit">Salvar medida</button>
+    </form>
+    <ul id="lista-medidas"></ul>
+  </section>
+</main>
+
+<footer>
+  <p>O Vida Leve ajuda a registrar informações e não substitui orientação médica. Não altere doses por conta própria.</p>
+</footer>
+
+<script>
+"use strict";
+const CHAVE = "vida-leve-publico-v1";
+const hoje = () => new Date().toISOString().slice(0, 10);
+const agoraLocal = () => {
+  const d = new Date();
+  d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+  return d.toISOString().slice(0, 16);
+};
+const estadoPadrao = () => ({ glicemia: [], peso: [], agua: {}, remedios: [], medidas: [] });
+
+function carregar() {
+  try {
+    const salvo = JSON.parse(localStorage.getItem(CHAVE));
+    if (!salvo || typeof salvo !== "object") return estadoPadrao();
+    return {
+      glicemia: Array.isArray(salvo.glicemia) ? salvo.glicemia : [],
+      peso: Array.isArray(salvo.peso) ? salvo.peso : [],
+      agua: salvo.agua && typeof salvo.agua === "object" ? salvo.agua : {},
+      remedios: Array.isArray(salvo.remedios) ? salvo.remedios : [],
+      medidas: Array.isArray(salvo.medidas) ? salvo.medidas : []
+    };
+  } catch (_) {
+    return estadoPadrao();
+  }
+}
+
+let estado = carregar();
+const salvar = () => localStorage.setItem(CHAVE, JSON.stringify(estado));
+const $ = (id) => document.getElementById(id);
+const escapar = (texto) => String(texto ?? "").replace(/[&<>"']/g, (c) => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+}[c]));
+const formatarData = (valor) => {
+  const d = new Date(valor);
+  return Number.isNaN(d.getTime()) ? escapar(valor) : d.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
+};
+const formatarDia = (valor) => {
+  const d = new Date(valor + "T12:00:00");
+  return Number.isNaN(d.getTime()) ? escapar(valor) : d.toLocaleDateString("pt-BR");
+};
+const numero = (valor) => Number(String(valor).replace(",", "."));
+
+function lista(el, itens, vazio, montar) {
+  el.innerHTML = itens.length ? itens.map(montar).join("") : `<li class="empty">${vazio}</li>`;
+}
+
+function renderizar() {
+  const glicemias = [...estado.glicemia].sort((a, b) => b.data.localeCompare(a.data));
+  $("glicemia-ultima").innerHTML = glicemias.length
+    ? `${escapar(glicemias[0].valor)} <small>mg/dL</small>` : "— <small>mg/dL</small>";
+  $("glicemia-media").textContent = glicemias.length
+    ? `Média dos registros: ${Math.round(glicemias.reduce((s, i) => s + Number(i.valor), 0) / glicemias.length)} mg/dL`
+    : "Sem registros ainda.";
+  lista($("lista-glicemia"), glicemias.slice(0, 10), "Nenhuma glicemia registrada.", (i) =>
+    `<li><span><strong>${escapar(i.valor)} mg/dL</strong><small>${formatarData(i.data)}</small></span>
+     <button class="danger" type="button" data-excluir="glicemia" data-id="${escapar(i.id)}">Excluir</button></li>`);
+
+  const pesos = [...estado.peso].sort((a, b) => b.data.localeCompare(a.data));
+  $("peso-ultimo").innerHTML = pesos.length
+    ? `${escapar(String(pesos[0].valor).replace(".", ","))} <small>kg</small>` : "— <small>kg</small>";
+  lista($("lista-peso"), pesos.slice(0, 10), "Nenhum peso registrado.", (i) =>
+    `<li><span><strong>${escapar(String(i.valor).replace(".", ","))} kg</strong><small>${formatarDia(i.data)}</small></span>
+     <button class="danger" type="button" data-excluir="peso" data-id="${escapar(i.id)}">Excluir</button></li>`);
+
+  const aguaHoje = Math.max(0, Number(estado.agua[hoje()]) || 0);
+  $("agua-total").textContent = aguaHoje.toLocaleString("pt-BR");
+  $("agua-progresso").value = Math.min(2500, aguaHoje);
+
+  lista($("lista-remedios"), estado.remedios, "Nenhum remédio cadastrado.", (i) => {
+    const tomado = i.tomadoEm === hoje();
+    return `<li><label class="check">
+      <input type="checkbox" data-remedio="${escapar(i.id)}" ${tomado ? "checked" : ""}>
+      <span><strong>${escapar(i.nome)}</strong>
+      <small>${escapar([i.dose, i.horario].filter(Boolean).join(" · ") || "Sem dose/horário")}${tomado ? " · tomado hoje" : ""}</small></span>
+    </label><button class="danger" type="button" data-excluir="remedios" data-id="${escapar(i.id)}">Excluir</button></li>`;
+  });
+
+  const medidas = [...estado.medidas].sort((a, b) => b.data.localeCompare(a.data));
+  lista($("lista-medidas"), medidas.slice(0, 12), "Nenhuma medida registrada.", (i) =>
+    `<li><span><strong>${escapar(i.tipo)}: ${escapar(String(i.valor).replace(".", ","))} cm</strong>
+     <small>${formatarDia(i.data)}</small></span>
+     <button class="danger" type="button" data-excluir="medidas" data-id="${escapar(i.id)}">Excluir</button></li>`);
+}
+
+const novoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+$("form-glicemia").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const valor = numero($("glicemia-valor").value);
+  if (!Number.isFinite(valor) || valor < 20 || valor > 600) return alert("Confira o valor da glicemia.");
+  estado.glicemia.push({ id: novoId(), valor: Math.round(valor), data: $("glicemia-data").value });
+  salvar(); e.target.reset(); $("glicemia-data").value = agoraLocal(); renderizar();
+});
+
+$("form-peso").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const valor = numero($("peso-valor").value);
+  if (!Number.isFinite(valor) || valor < 20 || valor > 400) return alert("Confira o peso.");
+  estado.peso.push({ id: novoId(), valor, data: $("peso-data").value });
+  salvar(); e.target.reset(); $("peso-data").value = hoje(); renderizar();
+});
+
+document.querySelectorAll("[data-agua]").forEach((botao) => {
+  botao.addEventListener("click", () => {
+    const dia = hoje();
+    estado.agua[dia] = Math.max(0, (Number(estado.agua[dia]) || 0) + Number(botao.dataset.agua));
+    salvar(); renderizar();
+  });
+});
+
+$("form-remedio").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const nome = $("remedio-nome").value.trim();
+  if (!nome) return;
+  estado.remedios.push({
+    id: novoId(), nome,
+    dose: $("remedio-dose").value.trim(),
+    horario: $("remedio-horario").value,
+    tomadoEm: ""
+  });
+  salvar(); e.target.reset(); renderizar();
+});
+
+$("form-medida").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const valor = numero($("medida-valor").value);
+  if (!Number.isFinite(valor) || valor < 10 || valor > 300) return alert("Confira a medida.");
+  estado.medidas.push({ id: novoId(), tipo: $("medida-tipo").value, valor, data: $("medida-data").value });
+  salvar(); $("medida-valor").value = ""; renderizar();
+});
+
+document.addEventListener("click", (e) => {
+  const botao = e.target.closest("[data-excluir]");
+  if (!botao) return;
+  const colecao = botao.dataset.excluir;
+  if (!Array.isArray(estado[colecao])) return;
+  estado[colecao] = estado[colecao].filter((i) => i.id !== botao.dataset.id);
+  salvar(); renderizar();
+});
+
+document.addEventListener("change", (e) => {
+  const caixa = e.target.closest("[data-remedio]");
+  if (!caixa) return;
+  const remedio = estado.remedios.find((i) => i.id === caixa.dataset.remedio);
+  if (!remedio) return;
+  remedio.tomadoEm = caixa.checked ? hoje() : "";
+  salvar(); renderizar();
+});
+
+$("glicemia-data").value = agoraLocal();
+$("peso-data").value = hoje();
+$("medida-data").value = hoje();
+renderizar();
+</script>
+</body>
+</html>
