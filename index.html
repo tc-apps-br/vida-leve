@@ -125,7 +125,7 @@ function loginScreen(msg){
   showOverlay("<h2>🌿 Vida Leve</h2><p class='hint'>Entre com seu acesso local.</p>"+(msg?"<div class='alert bad'>"+esc(msg)+"</div>":"")+
   "<form onsubmit='return doLogin(event)'><label class='wide'>Usuário<input id='liUser' required autocomplete='username'></label>"+
   "<label class='wide'>Senha<input id='liPass' type='password' required autocomplete='current-password'></label>"+
-  "<button id="botao_entrar" class="wide">Entrar</button></form>"+
+  "<button id='botao_entrar' class='wide'>Entrar</button></form>"+
   "<p><button class='ghost' onclick='recoverScreen()'>Esqueci a senha</button></p>");
 }
 function doLogin(e){e.preventDefault();
