@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Vida Leve</title>
-<meta name="description" content="Glicemia, peso, água, comida, remédios, medidas, cardápio e progresso. Seus dados ficam neste aparelho.">
+<meta name="description" content="Glicemia, pressão arterial, peso, água, comida, remédios, medidas, cardápio e progresso. Seus dados ficam neste aparelho.">
 <style>
 :root{--bg:#f3f7f4;--card:#fff;--text:#16231b;--muted:#64736a;--green:#147a45;--green2:#e5f3eb;--teal:#0e7490;--red:#b42318;--amber:#b54708;--line:#dde7df;--radius:18px;--fs:16px}
 body.dark{--bg:#101713;--card:#1a231d;--text:#eef5f0;--muted:#a7b8ad;--green2:#21362a;--line:#2c3a31}
@@ -66,11 +66,18 @@ const fmtD=d=>{if(!d)return"";const p=d.split("-");return p[2]+"/"+p[1]+"/"+p[0]
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function hash(s){let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return"h"+h.toString(36)}
-const blank=()=>({user:null,profile:{done:false},glucose:[],weights:[],water:{},meals:[],meds:[],medTaken:{},glp1:[],measures:{},activities:[],shopping:{},favorites:[],aiChat:[],settings:{theme:"light",large:false,units:"kg",waterGoal:2500,proteinGoal:90,calGoal:1800}});
+const blank=()=>({user:null,profile:{done:false},glucose:[],pressure:[],weights:[],water:{},meals:[],meds:[],medTaken:{},glp1:[],measures:{},activities:[],shopping:{},favorites:[],aiChat:[],settings:{theme:"light",large:false,units:"kg",waterGoal:2500,proteinGoal:90,calGoal:1800}});
 let db;try{db=Object.assign(blank(),JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){db=blank()}
 db.settings=Object.assign(blank().settings,db.settings||{});
+function normalizeDb(){const b=blank();Object.keys(b).forEach(k=>{if(db[k]==null)db[k]=b[k]});
+ ["glucose","pressure","weights","meals","meds","glp1","activities","favorites","aiChat"].forEach(k=>{if(!Array.isArray(db[k]))db[k]=[]});
+ db.profile=db.profile||{done:false};db.water=db.water||{};db.medTaken=db.medTaken||{};db.measures=db.measures||{};db.shopping=db.shopping||{};
+ db.settings=Object.assign(blank().settings,db.settings||{});
+ db.pressure=db.pressure.filter(x=>x&&isFinite(+x.sys)&&isFinite(+x.dia)&&x.date).map(x=>({id:x.id||uid(),sys:+x.sys,dia:+x.dia,pulse:x.pulse?+x.pulse:null,date:x.date,time:x.time||"",note:x.note||""}));
+ return db}
+normalizeDb();
 const save=()=>localStorage.setItem(KEY,JSON.stringify(db));
-let view="inicio",exploreTab="cardapio",histFilter="tudo",obStep=0,ob={},mealPhoto="";
+let view="inicio",exploreTab="cardapio",histFilter="tudo",obStep=0,ob={},mealPhoto="",editingPressure=null;
 function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";setTimeout(()=>t.style.display="none",2800)}
 function applySettings(){document.body.classList.toggle("dark",db.settings.theme==="dark");document.documentElement.style.setProperty("--fs",db.settings.large?"18px":"16px")}
 const last=a=>a.length?a[a.length-1]:null;
@@ -161,18 +168,19 @@ function render(){
 function dayMeals(){return db.meals.filter(m=>m.date===today())}
 function sumDay(f){return dayMeals().reduce((s,m)=>s+(+m[f]||0),0)}
 function streak(){
-  const days=new Set([...db.glucose.map(g=>g.date),...db.meals.map(m=>m.date),...db.activities.map(a=>a.date),...Object.keys(db.water).filter(d=>db.water[d]>0)]);
+  const days=new Set([...db.glucose.map(g=>g.date),...db.pressure.map(g=>g.date),...db.meals.map(m=>m.date),...db.activities.map(a=>a.date),...Object.keys(db.water).filter(d=>db.water[d]>0)]);
   let n=0,d=new Date();if(!days.has(today()))d.setDate(d.getDate()-1);
   while(days.has(d.toISOString().slice(0,10))){n++;d.setDate(d.getDate()-1)}return n;
 }
 function vInicio(){
-  const g=last(sorted(db.glucose)),w=last(sorted(db.weights)),water=db.water[today()]||0;
+  const g=last(sorted(db.glucose)),w=last(sorted(db.weights)),bp=last(sorted(db.pressure)),water=db.water[today()]||0;
   const prot=sumDay("protein"),cal=sumDay("calories");
   let glpTxt="sem registro";
   if(db.glp1.length){const d=new Date(sorted(db.glp1)[db.glp1.length-1].date+"T12:00");d.setDate(d.getDate()+7);glpTxt=fmtD(d.toISOString().slice(0,10))}
   return "<section class='card'><h2>Hoje</h2><p class='hint'>Sequência de dias registrando: <b>"+streak()+" dia(s)</b> 🔥</p>"+
   "<div class='grid'>"+
   "<div class='tile'><span>Glicemia</span><b>"+(g?g.value+" mg/dL":"—")+"</b><span>"+(g?fmtD(g.date)+" "+(g.time||""):"sem registro")+"</span></div>"+
+  "<div class='tile'><span>Pressão arterial</span><b>"+(bp?bp.sys+"/"+bp.dia+" mmHg":"—")+"</b><span>"+(bp?fmtD(bp.date)+" "+(bp.time||"")+(bp.pulse?" · pulso "+bp.pulse:""):"sem registro")+"</span></div>"+
   "<div class='tile'><span>Peso</span><b>"+(w?kg(w.value):"—")+"</b><span>"+(db.profile.goalWeight?"meta "+kg(db.profile.goalWeight):"")+"</span></div>"+
   "<div class='tile'><span>Água</span><b>"+water+" ml</b><span>meta "+db.settings.waterGoal+" ml</span></div>"+
   "<div class='tile'><span>Proteína</span><b>"+prot+" g</b><span>meta "+db.settings.proteinGoal+" g</span></div>"+
@@ -192,7 +200,10 @@ function askAI(e){e.preventDefault();const q=$("aiQ").value.trim();if(!q)return 
   db.aiChat.push({me:true,text:q});
   const s=q.toLowerCase();let a;
   const g=sorted(db.glucose),w=sorted(db.weights);
-  if(s.includes("glicemia")||s.includes("açúcar")||s.includes("acucar")){
+  const bp=sorted(db.pressure);
+  if(s.includes("pressão")||s.includes("pressao")){
+    a=bp.length?("Sua última pressão registrada foi "+bp[bp.length-1].sys+"/"+bp[bp.length-1].dia+" mmHg em "+fmtD(bp[bp.length-1].date)+(bp[bp.length-1].pulse?", pulso "+bp[bp.length-1].pulse+" bpm":"")+". Média dos últimos registros: "+Math.round(bp.slice(-10).reduce((x,y)=>x+y.sys,0)/Math.min(10,bp.length))+"/"+Math.round(bp.slice(-10).reduce((x,y)=>x+y.dia,0)/Math.min(10,bp.length))+" mmHg. Eu só registro e mostro a evolução; interpretação é com seu profissional de saúde."):"Você ainda não registrou pressão arterial. Vá em Registrar → Pressão arterial.";
+  }else if(s.includes("glicemia")||s.includes("açúcar")||s.includes("acucar")){
     a=g.length?("Sua última glicemia foi "+g[g.length-1].value+" mg/dL em "+fmtD(g[g.length-1].date)+". Média dos últimos registros: "+Math.round(g.slice(-10).reduce((x,y)=>x+y.value,0)/Math.min(10,g.length))+" mg/dL."):"Você ainda não registrou glicemia. Vá em Registrar para começar.";
   }else if(s.includes("proteína")||s.includes("proteina")){
     const falta=Math.max(0,db.settings.proteinGoal-sumDay("protein"));
@@ -206,17 +217,18 @@ function askAI(e){e.preventDefault();const q=$("aiQ").value.trim();if(!q)return 
   }else if(s.includes("mounjaro")||s.includes("dose")||s.includes("inje")){
     a=db.glp1.length?("Última dose registrada: "+fmtD(sorted(db.glp1)[db.glp1.length-1].date)+". A próxima semanal cairia por volta de "+(()=>{const d=new Date(sorted(db.glp1)[db.glp1.length-1].date+"T12:00");d.setDate(d.getDate()+7);return fmtD(d.toISOString().slice(0,10))})()+". Confirme sempre com seu médico."):"Sem dose registrada. Registre em Registrar → GLP-1.";
   }else{
-    a="Posso ajudar com glicemia, proteína, água, peso, lanches e dose semanal, usando seus registros. Para decisões de tratamento, fale com seu médico.";
+    a="Posso ajudar com glicemia, pressão arterial, proteína, água, peso, lanches e dose semanal, usando seus registros. Para decisões de tratamento, fale com seu médico.";
   }
   db.aiChat.push({me:false,text:a});save();render();return false}
 
 /* ===== Registrar: glicemia, peso, água, remédios, GLP-1, medidas, atividade ===== */
 function listHTML(items,renderItem){return items.length?"<ul>"+items.map(renderItem).join("")+"</ul>":"<p class='hint'>Nada registrado ainda.</p>"}
 function delBtn(kind,id){return "<button class='danger' onclick=\"delItem('"+kind+"','"+id+"')\">Excluir</button>"}
-function delItem(kind,id){db[kind]=db[kind].filter(x=>x.id!==id);save();render();toast("Excluído")}
+function delItem(kind,id){db[kind]=db[kind].filter(x=>x.id!==id);if(kind==="pressure"&&editingPressure===id)editingPressure=null;save();render();toast("Excluído")}
 function addWater(ml){db.water[today()]=Math.max(0,(db.water[today()]||0)+ml);save();render()}
 function vRegistrar(){
-  const g=sorted(db.glucose).slice(-5).reverse(),w=sorted(db.weights).slice(-5).reverse();
+  const g=sorted(db.glucose).slice(-5).reverse(),w=sorted(db.weights).slice(-5).reverse(),bpList=sorted(db.pressure).slice(-5).reverse();
+  const ep=editingPressure?db.pressure.find(x=>x.id===editingPressure):null;
   const water=db.water[today()]||0;
   const taken=db.medTaken[today()]||[];
   return "<section class='card'><h2>🩸 Glicemia</h2><form onsubmit='return addGlucose(event)'>"+
@@ -225,6 +237,19 @@ function vRegistrar(){
   "<label>Data<input id='gDate' type='date' value='"+today()+"'></label><label>Hora<input id='gTime' type='time' value='"+nowT()+"'></label>"+
   "<button class='wide'>Salvar glicemia</button></form><div id='gAlert'></div>"+
   listHTML(g,x=>"<li><span><b>"+x.value+" mg/dL</b><small>"+esc(x.when||"")+" · "+fmtD(x.date)+" "+(x.time||"")+"</small></span>"+delBtn("glucose",x.id)+"</li>")+"</section>"+
+
+
+  "<section class='card'><h2>❤️ Pressão arterial</h2><p class='hint'>Meça sentado(a), após alguns minutos de descanso, com o braço apoiado na altura do coração e os pés no chão. Anote o valor do aparelho; este app só registra e mostra a evolução, sem diagnosticar. Se houver sintomas como dor no peito, falta de ar, fraqueza ou alteração da fala, procure atendimento urgente. Valores repetidamente preocupantes devem ser conversados com um profissional de saúde.</p><form onsubmit='return addPressure(event)'>"+
+  "<label>Sistólica (mmHg)<input id='bpSys' type='number' min='70' max='260' required value='"+(ep?ep.sys:"")+"' placeholder='Ex.: 120'></label>"+
+  "<label>Diastólica (mmHg)<input id='bpDia' type='number' min='40' max='160' required value='"+(ep?ep.dia:"")+"' placeholder='Ex.: 80'></label>"+
+  "<label>Pulso (bpm, opcional)<input id='bpPulse' type='number' min='30' max='220' value='"+(ep&&ep.pulse?ep.pulse:"")+"' placeholder='Ex.: 72'></label>"+
+  "<label>Data<input id='bpDate' type='date' required value='"+(ep?ep.date:today())+"'></label>"+
+  "<label>Hora<input id='bpTime' type='time' required value='"+(ep?(ep.time||nowT()):nowT())+"'></label>"+
+  "<label>Observação (opcional)<input id='bpNote' maxlength='120' value=\""+(ep?esc(ep.note||""):"")+"\" placeholder='Ex.: braço esquerdo, após descanso'></label>"+
+  "<button class='wide'>"+(ep?"Salvar alteração da pressão":"Salvar pressão")+"</button>"+
+  (ep?"<button type='button' class='secondary wide' onclick='cancelEditPressure()'>Cancelar edição</button>":"")+
+  "</form>"+
+  listHTML(bpList,x=>"<li><span><b>"+x.sys+"/"+x.dia+" mmHg</b>"+(x.pulse?" · pulso "+x.pulse+" bpm":"")+"<small>"+fmtD(x.date)+" "+(x.time||"")+(x.note?" · "+esc(x.note):"")+"</small></span><span class='row' style='flex:none'><button class='secondary' onclick=\"editPressure('"+x.id+"')\">Editar</button>"+delBtn("pressure",x.id)+"</span></li>")+"</section>"+
 
   "<section class='card'><h2>⚖️ Peso</h2><form onsubmit='return addWeight(event)'>"+
   "<label>Peso (kg)<input id='wVal' type='number' step='0.1' min='30' max='400' required></label>"+
@@ -260,6 +285,32 @@ function addGlucose(e){e.preventDefault();const v=+$("gVal").value;
   db.glucose.push({id:uid(),value:v,when:$("gWhen").value,date:$("gDate").value||today(),time:$("gTime").value});save();render();
   if(v<70)toast("⚠️ Glicemia baixa ("+v+"). Siga a orientação do seu médico e trate a hipoglicemia.");
   else toast("Glicemia salva ✔");return false}
+function validPressure(sys,dia,pulse,date,time){
+  if(!Number.isInteger(sys)||sys<70||sys>260)return "Sistólica deve ficar entre 70 e 260 mmHg. Confira o aparelho e tente de novo.";
+  if(!Number.isInteger(dia)||dia<40||dia>160)return "Diastólica deve ficar entre 40 e 160 mmHg. Confira o aparelho e tente de novo.";
+  if(sys<=dia)return "A sistólica precisa ser maior que a diastólica. Confira se os valores não foram trocados.";
+  if(pulse!==null&&(!Number.isInteger(pulse)||pulse<30||pulse>220))return "Pulso deve ficar entre 30 e 220 bpm, ou deixe o campo vazio.";
+  if(!date||!/^\d{4}-\d{2}-\d{2}$/.test(date))return "Informe uma data válida.";
+  const when=new Date(date+"T"+(time||"00:00")+":00");
+  if(isNaN(when.getTime()))return "Informe data e hora válidas.";
+  if(when.getTime()>Date.now()+60000)return "Data e hora no futuro não podem ser salvas. Confira o relógio e tente de novo.";
+  return "";
+}
+function addPressure(e){e.preventDefault();
+  const sys=+$("bpSys").value,dia=+$("bpDia").value,pulseRaw=$("bpPulse").value.trim(),pulse=pulseRaw===""?null:+pulseRaw;
+  const date=$("bpDate").value,time=$("bpTime").value,note=$("bpNote").value.trim().slice(0,120);
+  const err=validPressure(sys,dia,pulse,date,time);
+  if(err){toast("⚠️ "+err);return false}
+  if(editingPressure){
+    const i=db.pressure.findIndex(x=>x.id===editingPressure);
+    if(i>=0)db.pressure[i]={id:editingPressure,sys,dia,pulse,date,time,note};
+    editingPressure=null;save();render();toast("Pressão atualizada ✔");
+  }else{
+    db.pressure.push({id:uid(),sys,dia,pulse,date,time,note});save();render();toast("Pressão salva ✔");
+  }
+  return false}
+function editPressure(id){editingPressure=id;view="registrar";render();window.scrollTo(0,0)}
+function cancelEditPressure(){editingPressure=null;render()}
 function addWeight(e){e.preventDefault();db.weights.push({id:uid(),value:+$("wVal").value,date:$("wDate").value||today(),time:nowT()});save();render();toast("Peso salvo ✔");return false}
 function addMed(e){e.preventDefault();db.meds.push({id:uid(),name:$("medName").value.trim(),dose:$("medDose").value.trim(),time:$("medTime").value,stock:$("medStock").value});save();render();return false}
 function toggleMed(id){const d=today();db.medTaken[d]=db.medTaken[d]||[];
@@ -355,6 +406,7 @@ function vExplorar(){
     RECIPES.map((r,i)=>{const fav=db.favorites.includes(r.n);return "<h3>"+r.n+" <button class='ghost' onclick='toggleFav("+i+")'>"+(fav?"❤️":"🤍")+"</button></h3><p class='hint'>⏱ "+r.t+" · "+r.p+" g proteína · ~"+r.c+" kcal<br>"+r.d+"</p>"}).join("")+"</section>";
   }else if(exploreTab==="graficos"){
     body="<section class='card'><h2>📈 Gráficos</h2><h3>Glicemia (mg/dL)</h3>"+(db.glucose.length?"<canvas class='chart' id='chGlucose'></canvas>":"<p class='hint'>Sem registros.</p>")+
+    "<h3>Pressão arterial (mmHg)</h3>"+(db.pressure.length?"<canvas class='chart' id='chPressure'></canvas><p class='hint'>Linha verde: sistólica · Linha azul: diastólica.</p>":"<p class='hint'>Sem registros.</p>")+
     "<h3>Peso (kg)</h3>"+(db.weights.length?"<canvas class='chart' id='chWeight'></canvas>":"<p class='hint'>Sem registros.</p>")+
     "<h3>Água — últimos 7 dias (ml)</h3><canvas class='chart' id='chWater'></canvas></section>";
   }else{
@@ -394,8 +446,27 @@ function lineChart(id,points,color){
   x.fillStyle="#64736a";x.fillText(points[0].l,30,H-10);
   const lastL=points[points.length-1].l;x.fillText(lastL,W-20-x.measureText(lastL).width,H-10);
 }
+function dualLineChart(id,points){
+  const c=$(id);if(!c||!points.length)return;
+  const dpr=window.devicePixelRatio||1,W=c.clientWidth||600,H=220;
+  c.width=W*dpr;c.height=H*dpr;const x=c.getContext("2d");x.scale(dpr,dpr);
+  const vals=points.flatMap(p=>[p.sys,p.dia]),min=Math.min(...vals),max=Math.max(...vals),pad=(max-min)*0.15||10;
+  const lo=min-pad,hi=max+pad;
+  const px=i=>30+(W-50)*(points.length===1?0.5:i/(points.length-1));
+  const py=v=>H-30-(H-60)*((v-lo)/(hi-lo));
+  x.strokeStyle="#c9d6cc";x.beginPath();x.moveTo(30,10);x.lineTo(30,H-30);x.lineTo(W-20,H-30);x.stroke();
+  x.fillStyle="#64736a";x.font="12px system-ui";x.fillText(Math.round(hi),2,16);x.fillText(Math.round(lo),2,H-32);
+  [["sys","#147a45"],["dia","#2563eb"]].forEach(([key,color])=>{
+    x.strokeStyle=color;x.lineWidth=2.5;x.beginPath();
+    points.forEach((p,i)=>i?x.lineTo(px(i),py(p[key])):x.moveTo(px(i),py(p[key])));x.stroke();
+    x.fillStyle=color;points.forEach((p,i)=>{x.beginPath();x.arc(px(i),py(p[key]),4,0,7);x.fill()});
+  });
+  x.fillStyle="#64736a";x.fillText(points[0].l,30,H-10);
+  const lastL=points[points.length-1].l;x.fillText(lastL,W-20-x.measureText(lastL).width,H-10);
+}
 function drawCharts(){
   lineChart("chGlucose",sorted(db.glucose).slice(-14).map(g=>({v:g.value,l:fmtD(g.date).slice(0,5)})),"#147a45");
+  dualLineChart("chPressure",sorted(db.pressure).slice(-14).map(x=>({sys:x.sys,dia:x.dia,l:fmtD(x.date).slice(0,5)})));
   lineChart("chWeight",sorted(db.weights).slice(-14).map(w=>({v:w.value,l:fmtD(w.date).slice(0,5)})),"#0e7490");
   const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=d.toISOString().slice(0,10);days.push({v:db.water[k]||0,l:fmtD(k).slice(0,5)})}
   lineChart("chWater",days,"#2563eb");
@@ -405,6 +476,7 @@ function drawCharts(){
 function historyItems(){
   let items=[];
   db.glucose.forEach(g=>items.push({kind:"glicemia",date:g.date,time:g.time||"",text:"🩸 "+g.value+" mg/dL — "+(g.when||""),id:g.id,store:"glucose"}));
+  db.pressure.forEach(x=>items.push({kind:"pressao",date:x.date,time:x.time||"",text:"❤️ "+x.sys+"/"+x.dia+" mmHg"+(x.pulse?" · pulso "+x.pulse+" bpm":"")+(x.note?" · "+x.note:""),id:x.id,store:"pressure"}));
   db.weights.forEach(w=>items.push({kind:"peso",date:w.date,time:w.time||"",text:"⚖️ "+kg(w.value),id:w.id,store:"weights"}));
   db.meals.forEach(m=>items.push({kind:"comida",date:m.date,time:m.time||"",text:"🍽 "+m.desc+" ("+(m.calories||0)+" kcal)",id:m.id,store:"meals"}));
   db.activities.forEach(a=>items.push({kind:"atividade",date:a.date,time:a.time||"",text:"🏃 "+a.type+" · "+a.minutes+" min",id:a.id,store:"activities"}));
@@ -412,11 +484,11 @@ function historyItems(){
   return items.sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
 }
 function vMais(){
-  const filters=[["tudo","Tudo"],["glicemia","Glicemia"],["peso","Peso"],["comida","Comida"],["atividade","Atividade"],["remedio","Doses"]];
+  const filters=[["tudo","Tudo"],["glicemia","Glicemia"],["pressao","Pressão"],["peso","Peso"],["comida","Comida"],["atividade","Atividade"],["remedio","Doses"]];
   const items=historyItems().filter(i=>histFilter==="tudo"||i.kind===histFilter).slice(0,60);
   const s=db.settings;
   return "<section class='card'><h2>🕘 Histórico</h2><div class='chips'>"+filters.map(f=>"<button class='chip"+(histFilter===f[0]?" on":"")+"' onclick=\"histFilter='"+f[0]+"';render()\">"+f[1]+"</button>").join("")+"</div>"+
-  listHTML(items,i=>"<li><span>"+esc(i.text)+"<small>"+fmtD(i.date)+" "+i.time+"</small></span>"+delBtn(i.store,i.id)+"</li>")+"</section>"+
+  listHTML(items,i=>"<li><span>"+esc(i.text)+"<small>"+fmtD(i.date)+" "+i.time+"</small></span><span class='row' style='flex:none'>"+(i.store==="pressure"?"<button class='secondary' onclick=\"editPressure('"+i.id+"')\">Editar</button>":"")+delBtn(i.store,i.id)+"</span></li>")+"</section>"+
 
   "<section class='card'><h2>🩺 Relatório para o médico</h2><p class='hint'>Resumo dos seus registros para mostrar ou enviar na consulta.</p>"+
   "<div class='row'><button onclick='showReport()'>Gerar relatório</button><button class='secondary' onclick='copyReport()'>Copiar</button><button class='secondary' onclick='downloadReport()'>Baixar</button></div>"+
@@ -448,6 +520,9 @@ function reportText(){
   const lines=["RELATÓRIO VIDA LEVE — "+fmtD(today()),"Nome: "+(db.profile.name||"-"),
   "Objetivo: "+(db.profile.goal||"-")+" | Tratamento informado: "+(db.profile.phase||"-"),""];
   lines.push("GLICEMIA: "+g.length+" registros"+(g.length?(", média "+avg(g.map(x=>x.value))+" mg/dL, "+inRange+"% entre 70–180 mg/dL, última "+g[g.length-1].value+" mg/dL em "+fmtD(g[g.length-1].date)):""));
+  const bp=sorted(db.pressure);
+  lines.push("PRESSÃO ARTERIAL: "+bp.length+" registros"+(bp.length?(", média "+avg(bp.map(x=>x.sys))+"/"+avg(bp.map(x=>x.dia))+" mmHg, última "+bp[bp.length-1].sys+"/"+bp[bp.length-1].dia+" mmHg em "+fmtD(bp[bp.length-1].date)+(bp[bp.length-1].time?" "+bp[bp.length-1].time:"")+(bp[bp.length-1].pulse?", pulso "+bp[bp.length-1].pulse+" bpm":"")+(bp[bp.length-1].note?" ("+bp[bp.length-1].note+")":"")):""));
+  if(bp.length)lines.push("Últimas pressões: "+bp.slice(-5).map(x=>fmtD(x.date)+" "+(x.time||"")+" "+x.sys+"/"+x.dia+(x.pulse?" pulso "+x.pulse:"")).join("; "));
   lines.push("PESO: "+(w.length?(kg(w[w.length-1].value)+" em "+fmtD(w[w.length-1].date)+(w.length>1?(", variação total "+(w[w.length-1].value-w[0].value).toFixed(1).replace(".",",")+" kg"):"")):"sem registro")+(db.profile.goalWeight?(" | meta "+kg(db.profile.goalWeight)):""));
   lines.push("REMÉDIOS: "+(db.meds.length?db.meds.map(m=>m.name+" "+(m.dose||"")).join("; "):"nenhum cadastrado"));
   lines.push("DOSES GLP-1: "+db.glp1.length+(db.glp1.length?(", última "+sorted(db.glp1)[db.glp1.length-1].name+" "+(sorted(db.glp1)[db.glp1.length-1].dose||"")+" mg em "+fmtD(sorted(db.glp1)[db.glp1.length-1].date)):""));
@@ -467,7 +542,7 @@ function importBackup(input){
   r.onload=()=>{try{const data=JSON.parse(r.result);
     if(!data||typeof data!=="object"||!("glucose" in data))throw new Error("formato");
     if(!confirm("Importar vai substituir os dados atuais deste aparelho. Continuar?"))return;
-    db=Object.assign(blank(),data);db.settings=Object.assign(blank().settings,db.settings||{});save();render();toast("Backup importado ✔");
+    db=Object.assign(blank(),data);normalizeDb();editingPressure=null;save();render();toast("Backup importado ✔");
   }catch(e){toast("Arquivo de backup inválido")}};
   r.readAsText(f);
 }
