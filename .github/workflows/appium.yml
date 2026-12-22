@@ -15,13 +15,12 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - name: Extrair e listar arquivos soltos do Appium
+      - name: Extrair e inspecionar arquivos do Appium
         run: |
-          mkdir -p appium-bots relatorio
-          unzip -o appium-bots.zip -d appium-bots
-          find appium-bots -type f | sort | tee relatorio/arquivos.txt
-          echo "APP_URL=$APP_URL" | tee relatorio/resumo.txt
-          curl -I -L --max-time 30 "$APP_URL" | tee -a relatorio/resumo.txt || true
+          mkdir -p extraido relatorio
+          unzip -o appium-bots.zip -d extraido
+          find extraido -type f | sort | tee relatorio/arquivos.txt
+          for f in extraido/appium-bots/README.md extraido/appium-bots/.github/workflows/bots-teste.yml extraido/appium-bots/requirements.txt extraido/appium-bots/.env.example extraido/appium-bots/conftest.py; do echo "===== $f ====="; cat "$f"; echo; done | tee relatorio/inspecao.txt
       - name: Publicar relatorio
         if: always()
         uses: actions/upload-artifact@v4
