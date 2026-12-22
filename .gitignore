@@ -1,0 +1,8 @@
+.env
+__pycache__/
+.pytest_cache/
+allure-results/
+allure-report/
+relatorio_melhorias.md
+*.png
+*.xml
