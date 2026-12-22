@@ -45,11 +45,12 @@ jobs:
           p.write_text(s)
           p=pathlib.Path('pages/app_page.py'); s=p.read_text()
           s='from selenium.webdriver.common.by import By\n'+s
-          s=s.replace('AppiumBy.ACCESSIBILITY_ID', 'By.ID')
-          mapa="i={'tela_inicial':'liUser','campo_email':'liUser','campo_senha':'liPass','botao_entrar':'botao_entrar','botao_confirmar':'botao_entrar','mensagem_sucesso':'liUser','erro_campos_obrigatorios':'liUser','erro_login':'liUser'}.get(i,i)"
-          s=s.replace('def el(self,i):', 'def el(self,i):\n        '+mapa, 1)
-          s=s.replace('def el(self, i):', 'def el(self, i):\n        '+mapa, 1)
+          s=s.replace('AppiumBy.ACCESSIBILITY_ID', 'By.CSS_SELECTOR')
+          mapa="x='#'+{'tela_inicial':'liUser','campo_email':'liUser','campo_senha':'liPass','botao_entrar':'botao_entrar','botao_confirmar':'botao_entrar','mensagem_sucesso':'liUser','erro_campos_obrigatorios':'liUser','erro_login':'liUser'}.get(x,x)"
+          s=s.replace('def by_id(self,x): return', 'def by_id(self,x):\n        '+mapa+'\n        return', 1)
+          s=s.replace('def by_id(self, x): return', 'def by_id(self, x):\n        '+mapa+'\n        return', 1)
           p.write_text(s)
+          print(s)
           PY
           python3 -m py_compile conftest.py pages/app_page.py
           echo "APP_URL=$APP_URL" | tee relatorio-resumo.txt
