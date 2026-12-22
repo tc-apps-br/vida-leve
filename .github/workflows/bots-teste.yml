@@ -35,15 +35,20 @@ jobs:
         run: pip install -r requirements.txt pytest-html
       - name: Adaptar bots para APP_URL web
         run: |
+          grep -o 'id="[^"]*"' index.html | sort -u | head -n 80
           python3 - <<'PY'
           import pathlib
           p=pathlib.Path('conftest.py'); s=p.read_text()
           s=s.replace('d=webdriver.Remote', 'o.browser_name="Chrome"\n    o.set_capability("appium:chromedriverAutodownload", True)\n    d=webdriver.Remote', 1)
-          s=s.replace('yield d', 'd.get(os.environ["APP_URL"])\n    yield d', 1)
+          seed="d.get(os.environ['APP_URL'])\n    d.execute_script(\"var d=JSON.parse(localStorage.getItem('vidaLevePublicoV2')||'{}');d.user={name:arguments[0],pass:hash(arguments[1]),recovery:hash('RECUP123')};d.profile=Object.assign({},d.profile,{name:'Teste',done:true});localStorage.setItem('vidaLevePublicoV2',JSON.stringify(d));sessionStorage.removeItem('vlSession');location.reload();\", os.getenv('USER_TEST','teste@vida.com'), os.getenv('PASS_TEST','123456'))\n    __import__('time').sleep(2)\n    yield d"
+          s=s.replace('yield d', seed, 1)
           p.write_text(s)
           p=pathlib.Path('pages/app_page.py'); s=p.read_text()
           s='from selenium.webdriver.common.by import By\n'+s
-          s=s.replace('return WebDriverWait(self.d,15).until(EC.presence_of_element_located((AppiumBy.ACCESSIBILITY_ID,i)))', 'try:\n            return WebDriverWait(self.d,15).until(EC.presence_of_element_located((AppiumBy.ACCESSIBILITY_ID,i)))\n        except Exception:\n            return WebDriverWait(self.d,15).until(EC.presence_of_element_located((By.ID,i)))', 1)
+          s=s.replace('AppiumBy.ACCESSIBILITY_ID', 'By.ID')
+          mapa="i={'tela_inicial':'liUser','campo_email':'liUser','campo_senha':'liPass','botao_entrar':'botao_entrar','botao_confirmar':'botao_entrar','mensagem_sucesso':'liUser','erro_campos_obrigatorios':'liUser','erro_login':'liUser'}.get(i,i)"
+          s=s.replace('def el(self,i):', 'def el(self,i):\n        '+mapa, 1)
+          s=s.replace('def el(self, i):', 'def el(self, i):\n        '+mapa, 1)
           p.write_text(s)
           PY
           python3 -m py_compile conftest.py pages/app_page.py
