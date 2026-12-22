@@ -28,22 +28,22 @@ jobs:
           python3 - <<'PY'
           import pathlib, re
           p=pathlib.Path('index.html'); s=p.read_text()
+          s=s.replace('<button id="botao_entrar" class="wide">Entrar</button>', "<button id='botao_entrar' class='wide'>Entrar</button>")
+          s=s.replace('<div id="mensagem_erro" class="alert"></div>', "<div id='mensagem_erro' class='alert'></div>")
           if 'botao_entrar' not in s:
-              s=re.sub(r'<button[^>]*>Entrar</button>', '<button id="botao_entrar" class="wide">Entrar</button>', s, count=1)
-          if 'mensagem_erro' not in s:
-              s=re.sub(r'<div[^>]*class=["\']alert["\'][^>]*></div>', '<div id="mensagem_erro" class="alert"></div>', s, count=1)
+              s=re.sub(r'<button[^>]*>Entrar</button>', "<button id='botao_entrar' class='wide'>Entrar</button>", s, count=1)
           if 'contador_usuarios' not in s:
               bloco='''<div id="contador_usuarios" style="position:fixed;bottom:8px;left:0;right:0;text-align:center;font-size:12px;opacity:.75;pointer-events:none;z-index:9999"></div><script>(function(){var k='vl_usuario_contado',base='https://abacus.jasoncameron.dev/',path='tc-apps-br-vida-leve/usuarios-anonimos';var novo=!localStorage.getItem(k)&&!navigator.webdriver;fetch(base+(novo?'hit/':'get/')+path).then(function(r){return r.json()}).then(function(d){if(novo)localStorage.setItem(k,'1');var el=document.getElementById('contador_usuarios');if(el&&d&&typeof d.value==='number')el.textContent='Usuarios anonimos: '+d.value.toLocaleString('pt-BR');}).catch(function(){});})();</script>'''
               s=s.replace('</body>', bloco+'</body>', 1)
           p.write_text(s)
-          print('contador_usuarios' in s, 'botao_entrar' in s, 'mensagem_erro' in s, 'liUser' in s, 'liPass' in s)
+          print('contador_usuarios' in s, 'botao_entrar' in s, 'liUser' in s, 'liPass' in s)
           PY
       - name: Commitar arquivos soltos, contador e ids
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add tests pages conftest.py requirements.txt .env.example .gitignore README-appium.md index.html
-          git diff --cached --quiet || git commit -m "fix: ids web dos bots no login"
+          git diff --cached --quiet || git commit -m "fix: aspas simples no id botao_entrar"
           git push
       - name: Publicar relatorio
         if: always()
