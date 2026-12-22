@@ -40,7 +40,7 @@ jobs:
           import pathlib
           p=pathlib.Path('conftest.py'); s=p.read_text()
           s=s.replace('d=webdriver.Remote', 'o.browser_name="Chrome"\n    o.set_capability("appium:chromedriverAutodownload", True)\n    d=webdriver.Remote', 1)
-          seed="d.get(os.environ['APP_URL'])\n    d.execute_script(\"db.user={name:arguments[0],pass:hash(arguments[1]),recovery:hash('RECUP123')};db.profile.done=true;db.profile.name='Teste';localStorage.setItem(KEY,JSON.stringify(db));sessionStorage.removeItem('vlSession');location.reload();\", os.getenv('USER_TEST','teste@vida.com'), os.getenv('PASS_TEST','123456'))\n    __import__('time').sleep(2)\n    yield d"
+          seed="d.get(os.environ['APP_URL'])\n    __import__('time').sleep(3)\n    d.execute_script(\"db.user={name:arguments[0],pass:hash(arguments[1]),recovery:hash('RECUP123')};db.profile.done=true;db.profile.name='Teste';localStorage.setItem(KEY,JSON.stringify(db));sessionStorage.removeItem('vlSession');location.reload();\", os.getenv('USER_TEST','teste@vida.com'), os.getenv('PASS_TEST','123456'))\n    __import__('time').sleep(8)\n    print('DIAG url', d.current_url, 'title', d.title)\n    print('DIAG ids', d.execute_script(\"return Array.from(document.querySelectorAll('[id]')).map(function(e){return e.id}).join(',')\"))\n    print('DIAG html', d.execute_script(\"return document.body.innerHTML.slice(0,2000)\"))\n    yield d"
           s=s.replace('yield d', seed, 1)
           p.write_text(s)
           p=pathlib.Path('pages/app_page.py'); s=p.read_text()
@@ -74,7 +74,7 @@ jobs:
           script: |
             appium --allow-insecure=uiautomator2:chromedriver_autodownload > appium.log 2>&1 &
             sleep 10
-            pytest -v --html=relatorio.html --self-contained-html; code=$?; echo "pytest exit $code" >> relatorio-resumo.txt; exit $code
+            pytest -v -s --html=relatorio.html --self-contained-html; code=$?; echo "pytest exit $code" >> relatorio-resumo.txt; exit $code
       - name: Resumo do relatorio
         if: always()
         run: |
