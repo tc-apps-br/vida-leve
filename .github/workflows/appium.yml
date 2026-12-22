@@ -15,22 +15,20 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - name: Extrair arquivos soltos e workflow dos bots
+      - name: Extrair arquivos soltos dos bots
         run: |
           mkdir -p extraido relatorio
           unzip -o appium-bots.zip -d extraido
           cp -r extraido/tests extraido/pages .
           cp extraido/conftest.py extraido/requirements.txt extraido/.env.example extraido/.gitignore .
           cp extraido/README.md README-appium.md
-          cp extraido/.github/workflows/bots-teste.yml .github/workflows/bots-teste.yml
           find tests pages -type f | sort | tee relatorio/arquivos.txt
-          for f in README-appium.md .github/workflows/bots-teste.yml requirements.txt .env.example conftest.py; do echo "===== $f ====="; cat "$f"; echo; done | tee relatorio/inspecao.txt
       - name: Commitar arquivos soltos
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add tests pages conftest.py requirements.txt .env.example .gitignore README-appium.md .github/workflows/bots-teste.yml
-          git diff --cached --quiet || git commit -m "feat: arquivos soltos dos bots Appium e workflow"
+          git add tests pages conftest.py requirements.txt .env.example .gitignore README-appium.md
+          git diff --cached --quiet || git commit -m "feat: arquivos soltos dos bots Appium"
           git push
       - name: Publicar relatorio
         if: always()
