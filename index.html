@@ -2,268 +2,499 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Vida Leve</title>
-<meta name="description" content="Registre glicemia, peso, água, remédios e medidas corporais. Seus dados ficam neste aparelho.">
+<meta name="description" content="Glicemia, peso, água, comida, remédios, medidas, cardápio e progresso. Seus dados ficam neste aparelho.">
 <style>
-:root{--bg:#f4f7f5;--card:#fff;--text:#17231c;--muted:#66736b;--green:#177245;--green2:#e6f3ec;--red:#b42318;--line:#dfe7e1;--radius:18px}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
-header{background:linear-gradient(135deg,#0f5132,#198754);color:#fff;padding:28px 18px 22px;text-align:center}
-header h1{margin:0;font-size:2rem}header p{margin:8px auto 0;max-width:560px;opacity:.92}
-main{max-width:760px;margin:0 auto;padding:16px 14px 48px;display:grid;gap:16px}
-section{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:0 2px 10px rgba(0,0,0,.04)}
-h2{margin:0 0 6px;font-size:1.25rem}.hint{color:var(--muted);margin:0 0 14px;font-size:.94rem}
-.big{font-size:2rem;font-weight:800;margin:8px 0}.big small{font-size:1rem;color:var(--muted);font-weight:600}
+:root{--bg:#f3f7f4;--card:#fff;--text:#16231b;--muted:#64736a;--green:#147a45;--green2:#e5f3eb;--teal:#0e7490;--red:#b42318;--amber:#b54708;--line:#dde7df;--radius:18px;--fs:16px}
+body.dark{--bg:#101713;--card:#1a231d;--text:#eef5f0;--muted:#a7b8ad;--green2:#21362a;--line:#2c3a31}
+*{box-sizing:border-box}html{font-size:var(--fs)}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);padding-bottom:86px}
+header{background:linear-gradient(135deg,#0d5132,#15915a 60%,#0e7490);color:#fff;padding:22px 18px 18px}
+header .wrap,main{max-width:820px;margin:0 auto}header h1{margin:0;font-size:1.9rem}header p{margin:6px 0 0;opacity:.93}
+main{padding:16px 14px 30px;display:grid;gap:16px}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+h2{margin:0 0 6px;font-size:1.25rem}h3{margin:18px 0 8px}.hint{color:var(--muted);margin:0 0 14px;font-size:.94rem;line-height:1.45}
+.big{font-size:2rem;font-weight:850;margin:6px 0}.big small{font-size:.95rem;color:var(--muted);font-weight:650}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.tile{background:var(--green2);border-radius:14px;padding:14px}.tile b{display:block;font-size:1.35rem;margin-top:4px}.tile span{color:var(--muted);font-size:.9rem}
 form{display:grid;grid-template-columns:1fr 1fr;gap:10px}form .wide{grid-column:1/-1}
 label{display:grid;gap:5px;font-size:.9rem;font-weight:650;color:var(--muted)}
-input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;font:inherit;color:var(--text);background:#fff}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;font:inherit;color:var(--text);background:var(--card)}
 button{border:0;border-radius:12px;padding:12px 16px;font:inherit;font-weight:750;cursor:pointer;background:var(--green);color:#fff}
-button.secondary{background:var(--green2);color:var(--green)}button.danger{background:#fdecea;color:var(--red);padding:7px 10px}
-.row{display:flex;gap:10px;flex-wrap:wrap}.row button{flex:1}
+button.secondary{background:var(--green2);color:var(--green)}body.dark button.secondary{color:#9fe3bb}
+button.danger{background:#fdecea;color:var(--red);padding:7px 10px}button.ghost{background:transparent;color:var(--green);border:1px solid var(--line)}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}
 progress{width:100%;height:16px;accent-color:var(--green)}
 ul{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
-li{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);padding-top:10px}
-li small{display:block;color:var(--muted);margin-top:2px}.empty{color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
-.check{display:flex;align-items:center;gap:10px}.check input{width:22px;height:22px;accent-color:var(--green)}
-footer{color:var(--muted);text-align:center;font-size:.88rem;padding:0 18px 28px}
-@media(max-width:560px){form{grid-template-columns:1fr}}
+li{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:8px}
+li small{color:var(--muted);display:block}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.chip{padding:8px 12px;border-radius:999px;background:var(--green2);color:var(--green);font-weight:700;font-size:.9rem;cursor:pointer;border:0}
+.chip.on{background:var(--green);color:#fff}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);z-index:20;padding-bottom:env(safe-area-inset-bottom)}
+nav button{background:none;color:var(--muted);border-radius:0;padding:10px 2px 8px;font-size:.82rem}nav button.on{color:var(--green);box-shadow:inset 0 3px 0 var(--green)}
+nav .ico{display:block;font-size:1.25rem;line-height:1.2}
+.overlay{position:fixed;inset:0;background:var(--bg);z-index:50;overflow:auto;padding:22px 16px}
+.overlay .box{max-width:560px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px}
+.bar{height:10px;background:var(--green2);border-radius:99px;overflow:hidden;margin:14px 0}.bar i{display:block;height:100%;background:var(--green);transition:width .3s}
+.opt{display:block;width:100%;text-align:left;background:var(--card);color:var(--text);border:1.5px solid var(--line);margin:8px 0}
+.opt.sel{border-color:var(--green);background:var(--green2)}
+.measure{text-align:center}.measure svg{width:84px;height:110px}.measure .plus{width:44px;height:44px;border-radius:50%;font-size:1.4rem;padding:0}
+canvas.chart{width:100%;height:220px}
+.chat{display:grid;gap:8px;max-height:320px;overflow:auto;margin:12px 0}
+.msg{padding:10px 12px;border-radius:14px;background:var(--green2);max-width:88%}.msg.me{margin-left:auto;background:var(--green);color:#fff}
+.badge{display:flex;gap:12px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:14px}.badge .e{font-size:1.8rem}.badge.lock{opacity:.45}
+img.preview{max-width:100%;border-radius:14px;margin-top:10px}
+.alert{border-radius:14px;padding:12px 14px;background:#fff4e5;color:var(--amber);font-weight:650;margin:10px 0}.alert.bad{background:#fdecea;color:var(--red)}.alert.ok{background:var(--green2);color:var(--green)}
+pre{white-space:pre-wrap;background:var(--green2);padding:14px;border-radius:14px;font:inherit;font-size:.92rem}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;background:#16231b;color:#fff;padding:12px 18px;border-radius:999px;z-index:60;display:none;max-width:92vw;text-align:center}
+@media(max-width:520px){form{grid-template-columns:1fr}header h1{font-size:1.6rem}}
 </style>
 </head>
 <body>
-<header>
-  <h1>🌿 Vida Leve</h1>
-  <p>Glicemia, peso, água, remédios e medidas em um só lugar. Seus registros ficam salvos neste aparelho.</p>
-</header>
-
-<main>
-  <section aria-labelledby="glicemia-titulo">
-    <h2 id="glicemia-titulo">🩸 Glicemia</h2>
-    <p class="hint">Registre o valor medido. Confira sempre o número antes de salvar.</p>
-    <div class="big" id="glicemia-ultima">— <small>mg/dL</small></div>
-    <p class="hint" id="glicemia-media">Sem registros ainda.</p>
-    <form id="form-glicemia">
-      <label>Valor (mg/dL)<input id="glicemia-valor" type="number" inputmode="numeric" min="20" max="600" step="1" required placeholder="Ex.: 110"></label>
-      <label>Data e hora<input id="glicemia-data" type="datetime-local" required></label>
-      <button class="wide" type="submit">Salvar glicemia</button>
-    </form>
-    <ul id="lista-glicemia"></ul>
-  </section>
-
-  <section aria-labelledby="peso-titulo">
-    <h2 id="peso-titulo">⚖️ Peso</h2>
-    <p class="hint">Acompanhe sua evolução ao longo do tempo.</p>
-    <div class="big" id="peso-ultimo">— <small>kg</small></div>
-    <form id="form-peso">
-      <label>Peso (kg)<input id="peso-valor" type="number" inputmode="decimal" min="20" max="400" step="0.1" required placeholder="Ex.: 80,5"></label>
-      <label>Data<input id="peso-data" type="date" required></label>
-      <button class="wide" type="submit">Salvar peso</button>
-    </form>
-    <ul id="lista-peso"></ul>
-  </section>
-
-  <section aria-labelledby="agua-titulo">
-    <h2 id="agua-titulo">💧 Água de hoje</h2>
-    <p class="hint">Meta diária de referência: 2.500 ml. Ajuste conforme orientação do seu profissional de saúde.</p>
-    <div class="big"><span id="agua-total">0</span> <small>ml de 2.500 ml</small></div>
-    <progress id="agua-progresso" max="2500" value="0"></progress>
-    <div class="row" style="margin-top:14px">
-      <button type="button" data-agua="250">+ 250 ml</button>
-      <button type="button" data-agua="500">+ 500 ml</button>
-      <button type="button" class="secondary" data-agua="-250">− 250 ml</button>
-    </div>
-  </section>
-
-  <section aria-labelledby="remedios-titulo">
-    <h2 id="remedios-titulo">💊 Remédios</h2>
-    <p class="hint">Cadastre seus remédios e marque quando tomar hoje.</p>
-    <form id="form-remedio">
-      <label>Nome<input id="remedio-nome" type="text" maxlength="80" required placeholder="Nome do remédio"></label>
-      <label>Dose<input id="remedio-dose" type="text" maxlength="40" placeholder="Ex.: 1 comprimido"></label>
-      <label>Horário<input id="remedio-horario" type="time"></label>
-      <button type="submit">Adicionar remédio</button>
-    </form>
-    <ul id="lista-remedios"></ul>
-  </section>
-
-  <section aria-labelledby="medidas-titulo">
-    <h2 id="medidas-titulo">📏 Medidas corporais</h2>
-    <p class="hint">Meça sempre no mesmo lugar, sem apertar a fita.</p>
-    <form id="form-medida">
-      <label>Medida
-        <select id="medida-tipo">
-          <option>Pescoço</option><option>Ombros</option><option>Peito</option>
-          <option selected>Cintura</option><option>Abdômen</option><option>Quadril</option>
-          <option>Braço esquerdo</option><option>Braço direito</option>
-          <option>Coxa esquerda</option><option>Coxa direita</option>
-          <option>Panturrilha esquerda</option><option>Panturrilha direita</option>
-        </select>
-      </label>
-      <label>Valor (cm)<input id="medida-valor" type="number" inputmode="decimal" min="10" max="300" step="0.1" required placeholder="Ex.: 95"></label>
-      <label>Data<input id="medida-data" type="date" required></label>
-      <button type="submit">Salvar medida</button>
-    </form>
-    <ul id="lista-medidas"></ul>
-  </section>
-</main>
-
-<footer>
-  <p>O Vida Leve ajuda a registrar informações e não substitui orientação médica. Não altere doses por conta própria.</p>
-</footer>
-
+<header><div class="wrap"><h1>🌿 Vida Leve</h1><p id="hello">Sua saúde, um dia de cada vez.</p></div></header>
+<main id="app"></main>
+<nav id="nav"></nav>
+<div class="toast" id="toast"></div>
+<div id="overlay"></div>
 <script>
 "use strict";
-const CHAVE = "vida-leve-publico-v1";
-const hoje = () => new Date().toISOString().slice(0, 10);
-const agoraLocal = () => {
-  const d = new Date();
-  d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
-  return d.toISOString().slice(0, 16);
-};
-const estadoPadrao = () => ({ glicemia: [], peso: [], agua: {}, remedios: [], medidas: [] });
+const KEY="vidaLevePublicoV2";
+const $=id=>document.getElementById(id);
+const today=()=>new Date().toISOString().slice(0,10);
+const nowT=()=>new Date().toTimeString().slice(0,5);
+const fmtD=d=>{if(!d)return"";const p=d.split("-");return p[2]+"/"+p[1]+"/"+p[0]};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function hash(s){let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return"h"+h.toString(36)}
+const blank=()=>({user:null,profile:{done:false},glucose:[],weights:[],water:{},meals:[],meds:[],medTaken:{},glp1:[],measures:{},activities:[],shopping:{},favorites:[],aiChat:[],settings:{theme:"light",large:false,units:"kg",waterGoal:2500,proteinGoal:90,calGoal:1800}});
+let db;try{db=Object.assign(blank(),JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){db=blank()}
+db.settings=Object.assign(blank().settings,db.settings||{});
+const save=()=>localStorage.setItem(KEY,JSON.stringify(db));
+let view="inicio",exploreTab="cardapio",histFilter="tudo",obStep=0,ob={},mealPhoto="";
+function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";setTimeout(()=>t.style.display="none",2800)}
+function applySettings(){document.body.classList.toggle("dark",db.settings.theme==="dark");document.documentElement.style.setProperty("--fs",db.settings.large?"18px":"16px")}
+const last=a=>a.length?a[a.length-1]:null;
+const sorted=a=>[...a].sort((x,y)=>(x.date+x.time||"").localeCompare(y.date+y.time||""));
+function kg(v){return db.settings.units==="lb"?(v*2.20462).toFixed(1)+" lb":Number(v).toFixed(1).replace(".",",")+" kg"}
 
-function carregar() {
-  try {
-    const salvo = JSON.parse(localStorage.getItem(CHAVE));
-    if (!salvo || typeof salvo !== "object") return estadoPadrao();
-    return {
-      glicemia: Array.isArray(salvo.glicemia) ? salvo.glicemia : [],
-      peso: Array.isArray(salvo.peso) ? salvo.peso : [],
-      agua: salvo.agua && typeof salvo.agua === "object" ? salvo.agua : {},
-      remedios: Array.isArray(salvo.remedios) ? salvo.remedios : [],
-      medidas: Array.isArray(salvo.medidas) ? salvo.medidas : []
-    };
-  } catch (_) {
-    return estadoPadrao();
+/* ===== Onboarding + login local ===== */
+const OB=[
+ {k:"goal",t:"Qual é o seu objetivo?",opts:["Perder peso","Controlar a glicemia","Ganhar massa muscular","Ter mais energia e saúde"]},
+ {k:"phase",t:"Você usa algum remédio para peso ou diabetes?",opts:["Mounjaro (tirzepatida)","Ozempic / Wegovy (semaglutida)","Outro remédio","Nenhum"]},
+ {k:"difficulty",t:"Qual é a maior dificuldade hoje?",opts:["Fome e beliscar","Comer proteína suficiente","Manter a rotina","Enjoo / efeitos do remédio"]},
+ {k:"activity",t:"Como é sua atividade física?",opts:["Sedentário(a)","Leve (1–2x/semana)","Moderada (3–4x/semana)","Intensa (5x+/semana)"]},
+ {k:"meals",t:"Quantas refeições por dia?",opts:["2","3","4","5 ou mais"]},
+ {k:"restriction",t:"Alguma restrição alimentar?",opts:["Nenhuma","Sem lactose","Vegetariano(a)","Sem glúten"]}
+];
+function showOverlay(html){$("overlay").innerHTML='<div class="overlay"><div class="box">'+html+"</div></div>"}
+function hideOverlay(){$("overlay").innerHTML=""}
+function onboarding(){
+  if(obStep<OB.length){
+    const q=OB[obStep];
+    showOverlay("<h2>🌿 Bem-vindo(a) ao Vida Leve</h2><div class='bar'><i style='width:"+Math.round(obStep/(OB.length+1)*100)+"%'></i></div><p class='hint'>Passo "+(obStep+1)+" de "+(OB.length+1)+"</p><h3>"+q.t+"</h3>"+
+    q.opts.map(o=>"<button class='opt"+(ob[q.k]===o?" sel":"")+"' onclick=\"obPick('"+q.k+"',this.dataset.v)\" data-v=\""+esc(o)+"\">"+esc(o)+"</button>").join("")+
+    (obStep>0?"<button class='ghost' onclick='obStep--;onboarding()'>← Voltar</button>":""));
+    return;
   }
+  showOverlay("<h2>Quase lá 🎉</h2><p class='hint'>Seus dados ficam só neste aparelho. Crie seu acesso local para proteger o aplicativo.</p>"+
+  "<form onsubmit='return finishOnboarding(event)'>"+
+  "<label class='wide'>Seu nome<input id='obName' required maxlength='40' placeholder='Como quer ser chamado(a)?'></label>"+
+  "<label>Idade<input id='obAge' type='number' min='10' max='120'></label>"+
+  "<label>Altura (cm)<input id='obHeight' type='number' min='100' max='250'></label>"+
+  "<label>Peso atual (kg)<input id='obWeight' type='number' step='0.1' min='30' max='400'></label>"+
+  "<label>Peso meta (kg)<input id='obGoalW' type='number' step='0.1' min='30' max='400'></label>"+
+  "<label class='wide'>Usuário<input id='obUser' required minlength='3' autocomplete='username'></label>"+
+  "<label class='wide'>Senha<input id='obPass' type='password' required minlength='4' autocomplete='new-password'></label>"+
+  "<button class='wide'>Criar meu acesso e começar</button></form>"+
+  "<p class='hint'>Ao continuar, você entende que o Vida Leve não substitui orientação médica.</p>");
+}
+function obPick(k,v){ob[k]=v;obStep++;onboarding()}
+function finishOnboarding(e){
+  e.preventDefault();
+  const w=parseFloat($("obWeight").value),h=parseFloat($("obHeight").value);
+  db.profile=Object.assign({},ob,{done:true,name:$("obName").value.trim(),age:+$("obAge").value||null,height:h||null,goalWeight:parseFloat($("obGoalW").value)||null});
+  if(w)db.weights.push({id:uid(),date:today(),time:nowT(),value:w});
+  if(w){db.settings.proteinGoal=Math.round(w*1.2);db.settings.waterGoal=Math.round(w*35/50)*50}
+  const code=Array.from({length:8},()=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.floor(Math.random()*32)]).join("");
+  db.user={name:$("obUser").value.trim(),pass:hash($("obPass").value),recovery:hash(code)};
+  save();sessionStorage.setItem("vlSession","1");hideOverlay();render();
+  alert("Guarde seu código de recuperação: "+code+"\nEle serve para trocar a senha se esquecer. Anote fora do celular.");
+  return false;
+}
+function loginScreen(msg){
+  showOverlay("<h2>🌿 Vida Leve</h2><p class='hint'>Entre com seu acesso local.</p>"+(msg?"<div class='alert bad'>"+esc(msg)+"</div>":"")+
+  "<form onsubmit='return doLogin(event)'><label class='wide'>Usuário<input id='liUser' required autocomplete='username'></label>"+
+  "<label class='wide'>Senha<input id='liPass' type='password' required autocomplete='current-password'></label>"+
+  "<button class='wide'>Entrar</button></form>"+
+  "<p><button class='ghost' onclick='recoverScreen()'>Esqueci a senha</button></p>");
+}
+function doLogin(e){e.preventDefault();
+  if(db.user&&$("liUser").value.trim()===db.user.name&&hash($("liPass").value)===db.user.pass){sessionStorage.setItem("vlSession","1");hideOverlay();render()}
+  else loginScreen("Usuário ou senha incorretos.");
+  return false}
+function recoverScreen(){
+  showOverlay("<h2>Recuperar acesso</h2><p class='hint'>Digite o código de recuperação que você guardou ao criar a conta.</p>"+
+  "<form onsubmit='return doRecover(event)'><label class='wide'>Código de recuperação<input id='rcCode' required style='text-transform:uppercase'></label>"+
+  "<label class='wide'>Nova senha<input id='rcPass' type='password' required minlength='4'></label>"+
+  "<button class='wide'>Trocar senha</button></form><p><button class='ghost' onclick='loginScreen()'>← Voltar</button></p>");
+}
+function doRecover(e){e.preventDefault();
+  if(db.user&&hash($("rcCode").value.trim().toUpperCase())===db.user.recovery){db.user.pass=hash($("rcPass").value);save();sessionStorage.setItem("vlSession","1");hideOverlay();render();toast("Senha trocada ✔")}
+  else recoverScreen(),toast("Código incorreto.");
+  return false}
+function logout(){sessionStorage.removeItem("vlSession");loginScreen()}
+
+/* ===== Navegação ===== */
+const NAV=[["inicio","⌂","Início"],["registrar","＋","Registrar"],["comida","🍽","Comida"],["explorar","✨","Explorar"],["mais","☰","Mais"]];
+function go(v){view=v;render();window.scrollTo(0,0)}
+function renderNav(){$("nav").innerHTML=NAV.map(n=>"<button class='"+(view===n[0]?"on":"")+"' onclick=\"go('"+n[0]+"')\"><span class='ico'>"+n[1]+"</span>"+n[2]+"</button>").join("")}
+function render(){
+  applySettings();renderNav();
+  $("hello").textContent=db.profile.name?("Olá, "+db.profile.name+"! Um dia de cada vez."):"Sua saúde, um dia de cada vez.";
+  const fn={inicio:vInicio,registrar:vRegistrar,comida:vComida,explorar:vExplorar,mais:vMais}[view];
+  $("app").innerHTML=fn();
+  if(view==="explorar"&&exploreTab==="graficos")drawCharts();
+  if(view==="inicio")drawCharts();
 }
 
-let estado = carregar();
-const salvar = () => localStorage.setItem(CHAVE, JSON.stringify(estado));
-const $ = (id) => document.getElementById(id);
-const escapar = (texto) => String(texto ?? "").replace(/[&<>"']/g, (c) => ({
-  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-}[c]));
-const formatarData = (valor) => {
-  const d = new Date(valor);
-  return Number.isNaN(d.getTime()) ? escapar(valor) : d.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
-};
-const formatarDia = (valor) => {
-  const d = new Date(valor + "T12:00:00");
-  return Number.isNaN(d.getTime()) ? escapar(valor) : d.toLocaleDateString("pt-BR");
-};
-const numero = (valor) => Number(String(valor).replace(",", "."));
+/* ===== Início + IA (assistente local) ===== */
+function dayMeals(){return db.meals.filter(m=>m.date===today())}
+function sumDay(f){return dayMeals().reduce((s,m)=>s+(+m[f]||0),0)}
+function streak(){
+  const days=new Set([...db.glucose.map(g=>g.date),...db.meals.map(m=>m.date),...db.activities.map(a=>a.date),...Object.keys(db.water).filter(d=>db.water[d]>0)]);
+  let n=0,d=new Date();if(!days.has(today()))d.setDate(d.getDate()-1);
+  while(days.has(d.toISOString().slice(0,10))){n++;d.setDate(d.getDate()-1)}return n;
+}
+function vInicio(){
+  const g=last(sorted(db.glucose)),w=last(sorted(db.weights)),water=db.water[today()]||0;
+  const prot=sumDay("protein"),cal=sumDay("calories");
+  let glpTxt="sem registro";
+  if(db.glp1.length){const d=new Date(sorted(db.glp1)[db.glp1.length-1].date+"T12:00");d.setDate(d.getDate()+7);glpTxt=fmtD(d.toISOString().slice(0,10))}
+  return "<section class='card'><h2>Hoje</h2><p class='hint'>Sequência de dias registrando: <b>"+streak()+" dia(s)</b> 🔥</p>"+
+  "<div class='grid'>"+
+  "<div class='tile'><span>Glicemia</span><b>"+(g?g.value+" mg/dL":"—")+"</b><span>"+(g?fmtD(g.date)+" "+(g.time||""):"sem registro")+"</span></div>"+
+  "<div class='tile'><span>Peso</span><b>"+(w?kg(w.value):"—")+"</b><span>"+(db.profile.goalWeight?"meta "+kg(db.profile.goalWeight):"")+"</span></div>"+
+  "<div class='tile'><span>Água</span><b>"+water+" ml</b><span>meta "+db.settings.waterGoal+" ml</span></div>"+
+  "<div class='tile'><span>Proteína</span><b>"+prot+" g</b><span>meta "+db.settings.proteinGoal+" g</span></div>"+
+  "<div class='tile'><span>Calorias</span><b>"+cal+" kcal</b><span>meta "+db.settings.calGoal+" kcal</span></div>"+
+  "<div class='tile'><span>Próxima dose GLP-1</span><b style='font-size:1.05rem'>"+glpTxt+"</b><span>estimativa semanal</span></div>"+
+  "</div><div class='row' style='margin-top:14px'><button onclick=\"go('registrar')\">＋ Registrar</button><button class='secondary' onclick='addWater(250)'>💧 +250 ml</button></div></section>"+
+  aiCard()+
+  "<section class='card'><h2>Glicemia recente</h2>"+(db.glucose.length?"<canvas class='chart' id='chGlucose'></canvas>":"<p class='hint'>Registre sua primeira glicemia em Registrar.</p>")+"</section>";
+}
+function aiCard(){
+  const msgs=db.aiChat.slice(-8).map(m=>"<div class='msg"+(m.me?" me":"")+"'>"+esc(m.text)+"</div>").join("");
+  return "<section class='card'><h2>🤖 Assistente Vida Leve</h2><p class='hint'>Assistente local: responde com base nos seus registros deste aparelho (sem internet). Não substitui orientação médica.</p>"+
+  "<div class='chat'>"+(msgs||"<div class='msg'>Oi! Pergunte, por exemplo: “como está minha glicemia?”, “quanto de proteína falta hoje?” ou “dica de lanche proteico”.</div>")+"</div>"+
+  "<form onsubmit='return askAI(event)'><label class='wide'>Sua pergunta<input id='aiQ' placeholder='Digite aqui…' autocomplete='off'></label><button class='wide'>Perguntar</button></form></section>";
+}
+function askAI(e){e.preventDefault();const q=$("aiQ").value.trim();if(!q)return false;
+  db.aiChat.push({me:true,text:q});
+  const s=q.toLowerCase();let a;
+  const g=sorted(db.glucose),w=sorted(db.weights);
+  if(s.includes("glicemia")||s.includes("açúcar")||s.includes("acucar")){
+    a=g.length?("Sua última glicemia foi "+g[g.length-1].value+" mg/dL em "+fmtD(g[g.length-1].date)+". Média dos últimos registros: "+Math.round(g.slice(-10).reduce((x,y)=>x+y.value,0)/Math.min(10,g.length))+" mg/dL."):"Você ainda não registrou glicemia. Vá em Registrar para começar.";
+  }else if(s.includes("proteína")||s.includes("proteina")){
+    const falta=Math.max(0,db.settings.proteinGoal-sumDay("protein"));
+    a="Hoje você registrou "+sumDay("protein")+" g de proteína. Faltam cerca de "+falta+" g para a meta de "+db.settings.proteinGoal+" g. Ideias: ovo cozido (~6 g), iogurte grego (~10 g), frango desfiado 100 g (~31 g).";
+  }else if(s.includes("água")||s.includes("agua")){
+    a="Hoje: "+(db.water[today()]||0)+" ml de "+db.settings.waterGoal+" ml. "+((db.water[today()]||0)>=db.settings.waterGoal?"Meta batida, parabéns! 🎉":"Faltam "+(db.settings.waterGoal-(db.water[today()]||0))+" ml — um copo agora ajuda.");
+  }else if(s.includes("peso")){
+    a=w.length?("Último peso: "+kg(w[w.length-1].value)+" em "+fmtD(w[w.length-1].date)+(w.length>1?". Desde o primeiro registro: "+(w[w.length-1].value-w[0].value).toFixed(1).replace(".",",")+" kg.":".")):"Sem peso registrado ainda.";
+  }else if(s.includes("lanche")||s.includes("comer")||s.includes("fome")){
+    a="Lanches proteicos e leves: iogurte natural com castanhas, ovo cozido, queijo branco com tomate, shake de whey, atum com pepino. Veja mais em Explorar → Receitas.";
+  }else if(s.includes("mounjaro")||s.includes("dose")||s.includes("inje")){
+    a=db.glp1.length?("Última dose registrada: "+fmtD(sorted(db.glp1)[db.glp1.length-1].date)+". A próxima semanal cairia por volta de "+(()=>{const d=new Date(sorted(db.glp1)[db.glp1.length-1].date+"T12:00");d.setDate(d.getDate()+7);return fmtD(d.toISOString().slice(0,10))})()+". Confirme sempre com seu médico."):"Sem dose registrada. Registre em Registrar → GLP-1.";
+  }else{
+    a="Posso ajudar com glicemia, proteína, água, peso, lanches e dose semanal, usando seus registros. Para decisões de tratamento, fale com seu médico.";
+  }
+  db.aiChat.push({me:false,text:a});save();render();return false}
 
-function lista(el, itens, vazio, montar) {
-  el.innerHTML = itens.length ? itens.map(montar).join("") : `<li class="empty">${vazio}</li>`;
+/* ===== Registrar: glicemia, peso, água, remédios, GLP-1, medidas, atividade ===== */
+function listHTML(items,renderItem){return items.length?"<ul>"+items.map(renderItem).join("")+"</ul>":"<p class='hint'>Nada registrado ainda.</p>"}
+function delBtn(kind,id){return "<button class='danger' onclick=\"delItem('"+kind+"','"+id+"')\">Excluir</button>"}
+function delItem(kind,id){db[kind]=db[kind].filter(x=>x.id!==id);save();render();toast("Excluído")}
+function addWater(ml){db.water[today()]=Math.max(0,(db.water[today()]||0)+ml);save();render()}
+function vRegistrar(){
+  const g=sorted(db.glucose).slice(-5).reverse(),w=sorted(db.weights).slice(-5).reverse();
+  const water=db.water[today()]||0;
+  const taken=db.medTaken[today()]||[];
+  return "<section class='card'><h2>🩸 Glicemia</h2><form onsubmit='return addGlucose(event)'>"+
+  "<label>Valor (mg/dL)<input id='gVal' type='number' min='20' max='600' required></label>"+
+  "<label>Momento<select id='gWhen'><option>Antes do café</option><option>Depois de comer</option><option>Antes de dormir</option><option>Outro</option></select></label>"+
+  "<label>Data<input id='gDate' type='date' value='"+today()+"'></label><label>Hora<input id='gTime' type='time' value='"+nowT()+"'></label>"+
+  "<button class='wide'>Salvar glicemia</button></form><div id='gAlert'></div>"+
+  listHTML(g,x=>"<li><span><b>"+x.value+" mg/dL</b><small>"+esc(x.when||"")+" · "+fmtD(x.date)+" "+(x.time||"")+"</small></span>"+delBtn("glucose",x.id)+"</li>")+"</section>"+
+
+  "<section class='card'><h2>⚖️ Peso</h2><form onsubmit='return addWeight(event)'>"+
+  "<label>Peso (kg)<input id='wVal' type='number' step='0.1' min='30' max='400' required></label>"+
+  "<label>Data<input id='wDate' type='date' value='"+today()+"'></label><button class='wide'>Salvar peso</button></form>"+
+  listHTML(w,x=>"<li><span><b>"+kg(x.value)+"</b><small>"+fmtD(x.date)+"</small></span>"+delBtn("weights",x.id)+"</li>")+"</section>"+
+
+  "<section class='card'><h2>💧 Água de hoje</h2><div class='big'>"+water+" <small>/ "+db.settings.waterGoal+" ml</small></div>"+
+  "<progress max='"+db.settings.waterGoal+"' value='"+Math.min(water,db.settings.waterGoal)+"'></progress>"+
+  "<div class='row' style='margin-top:12px'><button onclick='addWater(250)'>+250 ml</button><button onclick='addWater(500)'>+500 ml</button><button class='secondary' onclick='addWater(-250)'>−250 ml</button></div></section>"+
+
+  "<section class='card'><h2>💊 Remédios</h2><form onsubmit='return addMed(event)'>"+
+  "<label>Nome<input id='medName' required placeholder='Ex.: Metformina'></label><label>Dose<input id='medDose' placeholder='Ex.: 850 mg'></label>"+
+  "<label>Horário<input id='medTime' type='time'></label><label>Estoque (un.)<input id='medStock' type='number' min='0'></label>"+
+  "<button class='wide'>Adicionar remédio</button></form>"+
+  listHTML(db.meds,m=>{const on=taken.includes(m.id);return "<li><span><b>"+esc(m.name)+"</b> "+esc(m.dose||"")+"<small>"+(m.time||"")+(m.stock!=null&&m.stock!==""?" · estoque "+m.stock:"")+"</small></span><span class='row' style='flex:none'><button class='"+(on?"secondary":"")+"' onclick=\"toggleMed('"+m.id+"')\">"+(on?"✔ Tomado":"Tomar")+"</button>"+delBtn("meds",m.id)+"</span></li>"})+"</section>"+
+
+  "<section class='card'><h2>💉 GLP-1 (Mounjaro e similares)</h2><p class='hint'>Registre a dose semanal e o local da aplicação para rodiziar. A calculadora de seringa/unidades deve ser conferida com seu médico ou farmacêutico — nunca ajuste dose por conta própria.</p>"+
+  "<form onsubmit='return addGlp(event)'><label>Medicamento<select id='glpName'><option>Mounjaro</option><option>Ozempic</option><option>Wegovy</option><option>Outro GLP-1</option></select></label>"+
+  "<label>Dose (mg)<input id='glpDose' type='number' step='0.25' min='0' placeholder='Ex.: 2,5'></label>"+
+  "<label>Data<input id='glpDate' type='date' value='"+today()+"'></label>"+
+  "<label>Local<select id='glpSite'><option>Abdômen esquerdo</option><option>Abdômen direito</option><option>Coxa esquerda</option><option>Coxa direita</option><option>Braço esquerdo</option><option>Braço direito</option></select></label>"+
+  "<button class='wide'>Salvar aplicação</button></form>"+
+  listHTML(sorted(db.glp1).slice(-6).reverse(),x=>"<li><span><b>"+esc(x.name)+" "+(x.dose||"")+" mg</b><small>"+fmtD(x.date)+" · "+esc(x.site||"")+"</small></span>"+delBtn("glp1",x.id)+"</li>")+"</section>"+
+
+  measuresCard()+
+  "<section class='card'><h2>🏃 Atividade física</h2><form onsubmit='return addActivity(event)'>"+
+  "<label>Tipo<input id='actType' required placeholder='Caminhada, academia…'></label><label>Minutos<input id='actMin' type='number' min='1' required></label>"+
+  "<label>Passos<input id='actSteps' type='number' min='0'></label><label>Data<input id='actDate' type='date' value='"+today()+"'></label>"+
+  "<button class='wide'>Salvar atividade</button></form>"+
+  listHTML(sorted(db.activities).slice(-5).reverse(),x=>"<li><span><b>"+esc(x.type)+"</b> · "+x.minutes+" min<small>"+fmtD(x.date)+(x.steps?" · "+x.steps+" passos":"")+"</small></span>"+delBtn("activities",x.id)+"</li>")+"</section>";
+}
+function addGlucose(e){e.preventDefault();const v=+$("gVal").value;
+  db.glucose.push({id:uid(),value:v,when:$("gWhen").value,date:$("gDate").value||today(),time:$("gTime").value});save();render();
+  if(v<70)toast("⚠️ Glicemia baixa ("+v+"). Siga a orientação do seu médico e trate a hipoglicemia.");
+  else toast("Glicemia salva ✔");return false}
+function addWeight(e){e.preventDefault();db.weights.push({id:uid(),value:+$("wVal").value,date:$("wDate").value||today(),time:nowT()});save();render();toast("Peso salvo ✔");return false}
+function addMed(e){e.preventDefault();db.meds.push({id:uid(),name:$("medName").value.trim(),dose:$("medDose").value.trim(),time:$("medTime").value,stock:$("medStock").value});save();render();return false}
+function toggleMed(id){const d=today();db.medTaken[d]=db.medTaken[d]||[];
+  const i=db.medTaken[d].indexOf(id);
+  if(i>=0)db.medTaken[d].splice(i,1);else{db.medTaken[d].push(id);const m=db.meds.find(x=>x.id===id);if(m&&m.stock!==""&&m.stock!=null&&+m.stock>0)m.stock=+m.stock-1}
+  save();render()}
+function addGlp(e){e.preventDefault();db.glp1.push({id:uid(),name:$("glpName").value,dose:$("glpDose").value,date:$("glpDate").value||today(),time:nowT(),site:$("glpSite").value});save();render();toast("Aplicação salva ✔");return false}
+function addActivity(e){e.preventDefault();db.activities.push({id:uid(),type:$("actType").value.trim(),minutes:+$("actMin").value,steps:+$("actSteps").value||0,date:$("actDate").value||today(),time:nowT()});save();render();toast("Atividade salva ✔");return false}
+
+/* Medidas corporais com desenho de exemplo */
+const MEASURES=[["Pescoço",18],["Ombros",26],["Peito",36],["Cintura",48],["Abdômen",54],["Quadril",62],["Braço esquerdo",40],["Braço direito",40],["Antebraço esquerdo",52],["Antebraço direito",52],["Coxa esquerda",74],["Coxa direita",74],["Panturrilha esquerda",88],["Panturrilha direita",88]];
+function measureSVG(y){
+  return "<svg viewBox='0 0 84 110' aria-hidden='true'><circle cx='42' cy='10' r='8' fill='none' stroke='currentColor' stroke-width='2.5'/>"+
+  "<path d='M42 18 L42 62 M42 26 L18 48 M42 26 L66 48 M42 62 L28 102 M42 62 L56 102' fill='none' stroke='currentColor' stroke-width='2.5' stroke-linecap='round'/>"+
+  "<rect x='14' y='"+y+"' width='56' height='9' rx='4' fill='rgba(180,35,24,.28)' stroke='#b42318' stroke-width='1.6'/></svg>";
+}
+function measuresCard(){
+  return "<section class='card'><h2>📏 Medidas corporais</h2><p class='hint'>Toque no + de cada medida, digite em cm e salve. A faixa vermelha mostra onde passar a fita. Meça sempre no mesmo lugar, sem apertar.</p><div class='grid'>"+
+  MEASURES.map(m=>{const cur=db.measures[m[0]];return "<div class='tile measure'><b style='font-size:1rem'>"+m[0]+"</b>"+measureSVG(m[1])+"<div>"+(cur?("<b>"+cur.value+" cm</b><br><span>"+fmtD(cur.date)+"</span>"):"<span>sem registro</span>")+"</div><button class='plus' aria-label='Medir "+m[0]+"' onclick=\"askMeasure('"+m[0]+"')\">+</button></div>"}).join("")+
+  "</div></section>";
+}
+function askMeasure(name){
+  const v=prompt("Medida de "+name+" (cm):");if(v===null)return;
+  const n=parseFloat(String(v).replace(",","."));
+  if(!n||n<=0){toast("Valor inválido");return}
+  db.measures[name]={value:n,date:today()};save();render();toast(name+": "+n+" cm salvo ✔");
 }
 
-function renderizar() {
-  const glicemias = [...estado.glicemia].sort((a, b) => b.data.localeCompare(a.data));
-  $("glicemia-ultima").innerHTML = glicemias.length
-    ? `${escapar(glicemias[0].valor)} <small>mg/dL</small>` : "— <small>mg/dL</small>";
-  $("glicemia-media").textContent = glicemias.length
-    ? `Média dos registros: ${Math.round(glicemias.reduce((s, i) => s + Number(i.valor), 0) / glicemias.length)} mg/dL`
-    : "Sem registros ainda.";
-  lista($("lista-glicemia"), glicemias.slice(0, 10), "Nenhuma glicemia registrada.", (i) =>
-    `<li><span><strong>${escapar(i.valor)} mg/dL</strong><small>${formatarData(i.data)}</small></span>
-     <button class="danger" type="button" data-excluir="glicemia" data-id="${escapar(i.id)}">Excluir</button></li>`);
+/* ===== Comida: refeição, foto + estimativa manual ===== */
+function vComida(){
+  const meals=dayMeals();
+  return "<section class='card'><h2>🍽 Refeições de hoje</h2>"+
+  "<div class='grid'><div class='tile'><span>Calorias</span><b>"+sumDay("calories")+" kcal</b><span>meta "+db.settings.calGoal+"</span></div>"+
+  "<div class='tile'><span>Proteína</span><b>"+sumDay("protein")+" g</b><span>meta "+db.settings.proteinGoal+" g</span></div>"+
+  "<div class='tile'><span>Carboidratos</span><b>"+sumDay("carbs")+" g</b></div>"+
+  "<div class='tile'><span>Água</span><b>"+(db.water[today()]||0)+" ml</b><span>meta "+db.settings.waterGoal+" ml</span></div></div>"+
+  listHTML(meals.slice().reverse(),m=>"<li><span><b>"+esc(m.desc)+"</b><small>"+esc(m.type||"")+" · "+(m.calories||0)+" kcal · "+(m.protein||0)+" g proteína</small></span>"+delBtn("meals",m.id)+"</li>")+"</section>"+
 
-  const pesos = [...estado.peso].sort((a, b) => b.data.localeCompare(a.data));
-  $("peso-ultimo").innerHTML = pesos.length
-    ? `${escapar(String(pesos[0].valor).replace(".", ","))} <small>kg</small>` : "— <small>kg</small>";
-  lista($("lista-peso"), pesos.slice(0, 10), "Nenhum peso registrado.", (i) =>
-    `<li><span><strong>${escapar(String(i.valor).replace(".", ","))} kg</strong><small>${formatarDia(i.data)}</small></span>
-     <button class="danger" type="button" data-excluir="peso" data-id="${escapar(i.id)}">Excluir</button></li>`);
+  "<section class='card'><h2>📷 Foto do prato + estimativa</h2><p class='hint'>Tire ou envie a foto para conferir o prato e preencha a estimativa manual abaixo. Óleo, molho, açúcar e bebida fora da foto mudam o cálculo — ajuste antes de salvar. Nada é salvo automaticamente.</p>"+
+  "<label>Foto do prato<input type='file' accept='image/*' capture='environment' onchange='previewMeal(this)'></label>"+
+  (mealPhoto?"<img class='preview' src='"+mealPhoto+"' alt='Foto do prato'>":"")+
+  "<form onsubmit='return addMeal(event)' style='margin-top:14px'>"+
+  "<label class='wide'>O que você comeu?<input id='mealDesc' required placeholder='Ex.: frango grelhado, arroz, salada'></label>"+
+  "<label>Refeição<select id='mealType'><option>Café da manhã</option><option>Almoço</option><option>Lanche</option><option>Jantar</option><option>Outro</option></select></label>"+
+  "<label>Data<input id='mealDate' type='date' value='"+today()+"'></label>"+
+  "<label>Calorias (kcal)<input id='mealCal' type='number' min='0'></label>"+
+  "<label>Proteína (g)<input id='mealProt' type='number' min='0'></label>"+
+  "<label>Carboidratos (g)<input id='mealCarb' type='number' min='0'></label>"+
+  "<label>Gordura (g)<input id='mealFat' type='number' min='0'></label>"+
+  "<button class='wide'>Salvar refeição</button></form>"+
+  "<h3>Estimativa rápida</h3><div class='chips'>"+
+  [["Ovo cozido",78,6,1],["Frango 100 g",165,31,0],["Arroz 1 xícara",205,4,45],["Iogurte grego",100,10,6],["Banana",105,1,27],["Pão francês",150,4,30]].map(f=>"<button class='chip' onclick=\"quickFood('"+f[0]+"',"+f[1]+","+f[2]+","+f[3]+")\">"+f[0]+"</button>").join("")+
+  "</div><p class='hint'>Toque para preencher a estimativa e ajuste as quantidades.</p></section>";
+}
+function previewMeal(input){const f=input.files&&input.files[0];if(!f)return;
+  const r=new FileReader();r.onload=()=>{mealPhoto=r.result;render()};r.readAsDataURL(f)}
+function quickFood(name,cal,prot,carb){
+  $("mealDesc").value=name;$("mealCal").value=cal;$("mealProt").value=prot;$("mealCarb").value=carb;toast("Estimativa preenchida — confira e salve");
+}
+function addMeal(e){e.preventDefault();
+  db.meals.push({id:uid(),desc:$("mealDesc").value.trim(),type:$("mealType").value,date:$("mealDate").value||today(),time:nowT(),calories:+$("mealCal").value||0,protein:+$("mealProt").value||0,carbs:+$("mealCarb").value||0,fat:+$("mealFat").value||0});
+  mealPhoto="";save();render();toast("Refeição salva ✔");return false}
 
-  const aguaHoje = Math.max(0, Number(estado.agua[hoje()]) || 0);
-  $("agua-total").textContent = aguaHoje.toLocaleString("pt-BR");
-  $("agua-progresso").value = Math.min(2500, aguaHoje);
-
-  lista($("lista-remedios"), estado.remedios, "Nenhum remédio cadastrado.", (i) => {
-    const tomado = i.tomadoEm === hoje();
-    return `<li><label class="check">
-      <input type="checkbox" data-remedio="${escapar(i.id)}" ${tomado ? "checked" : ""}>
-      <span><strong>${escapar(i.nome)}</strong>
-      <small>${escapar([i.dose, i.horario].filter(Boolean).join(" · ") || "Sem dose/horário")}${tomado ? " · tomado hoje" : ""}</small></span>
-    </label><button class="danger" type="button" data-excluir="remedios" data-id="${escapar(i.id)}">Excluir</button></li>`;
-  });
-
-  const medidas = [...estado.medidas].sort((a, b) => b.data.localeCompare(a.data));
-  lista($("lista-medidas"), medidas.slice(0, 12), "Nenhuma medida registrada.", (i) =>
-    `<li><span><strong>${escapar(i.tipo)}: ${escapar(String(i.valor).replace(".", ","))} cm</strong>
-     <small>${formatarDia(i.data)}</small></span>
-     <button class="danger" type="button" data-excluir="medidas" data-id="${escapar(i.id)}">Excluir</button></li>`);
+/* ===== Explorar: cardápio, receitas, gráficos, conquistas ===== */
+const MENU=[
+ ["Segunda","Ovos mexidos + mamão","Frango grelhado, arroz, feijão e salada","Iogurte natural","Sopa de legumes com frango"],
+ ["Terça","Tapioca com queijo branco","Carne moída, purê de abóbora e couve","Ovo cozido","Peixe assado com legumes"],
+ ["Quarta","Iogurte, aveia e banana","Frango desfiado, arroz integral e brócolis","Castanhas (30 g)","Omelete de legumes"],
+ ["Quinta","Cuscuz com ovo","Peixe, batata-doce e salada","Queijo branco + tomate","Frango ensopado com legumes"],
+ ["Sexta","Vitamina de banana com aveia","Carne grelhada, arroz, feijão e vinagrete","Iogurte grego","Sopa de abóbora com carne"],
+ ["Sábado","Pão integral com ovo","Frango assado, farofa leve e salada","Fruta + castanhas","Pizza de frigideira integral caseira"],
+ ["Domingo","Tapioca com frango","Churrasco magro, mandioca e salada","Pipoca caseira","Caldo verde leve"]
+];
+const RECIPES=[
+ {n:"Frango desfiado proteico",t:"25 min",p:31,c:220,d:"Cozinhe o peito de frango com temperos, desfie e refogue com cebola, alho e tomate. Serve para almoço, tapioca e sanduíche."},
+ {n:"Omelete de legumes",t:"10 min",p:18,c:260,d:"3 ovos batidos com tomate, cebola, cheiro-verde e queijo branco. Frigideira antiaderente, fogo baixo."},
+ {n:"Sopa de abóbora com frango",t:"30 min",p:24,c:280,d:"Abóbora cozida batida com frango desfiado, alho e gengibre. Leve e sacia bem à noite."},
+ {n:"Iogurte com aveia e banana",t:"5 min",p:12,c:240,d:"Iogurte natural, 2 colheres de aveia, banana em rodelas e canela."},
+ {n:"Peixe assado com legumes",t:"30 min",p:28,c:300,d:"Filé de peixe com limão e ervas, assado com abobrinha, cenoura e tomate."},
+ {n:"Tapioca de frango com queijo",t:"10 min",p:22,c:320,d:"Goma de tapioca na frigideira, recheio de frango desfiado e queijo branco."},
+ {n:"Salada de atum completa",t:"10 min",p:26,c:290,d:"Atum, ovo cozido, alface, tomate, cenoura e azeite. Sem maionese."},
+ {n:"Shake proteico de banana",t:"5 min",p:25,c:250,d:"Leite ou bebida vegetal, banana, aveia e whey ou leite em pó. Bata tudo."}
+];
+function vExplorar(){
+  const tabs=[["cardapio","Cardápio"],["receitas","Receitas"],["graficos","Gráficos"],["conquistas","Conquistas"]];
+  let body="";
+  if(exploreTab==="cardapio"){
+    body="<section class='card'><h2>🗓 Cardápio da semana</h2><p class='hint'>Sugestão equilibrada e proteica. Ajuste porções com seu nutricionista.</p>"+
+    MENU.map(d=>"<h3>"+d[0]+"</h3><ul><li><span>☕ Café<small>"+d[1]+"</small></span></li><li><span>🍽 Almoço<small>"+d[2]+"</small></span></li><li><span>🥛 Lanche<small>"+d[3]+"</small></span></li><li><span>🌙 Jantar<small>"+d[4]+"</small></span></li></ul>").join("")+
+    "<h3>🛒 Lista de compras</h3>"+["Frango","Ovos","Peixe","Carne moída","Iogurte natural","Queijo branco","Aveia","Banana","Mamão","Arroz","Feijão","Batata-doce","Abóbora","Folhas para salada","Tomate","Cebola e alho","Castanhas"].map(i=>"<label style='display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);color:var(--text)'><input type='checkbox' style='width:auto' "+(db.shopping[i]?"checked":"")+" onchange=\"toggleShop('"+i+"',this.checked)\"> "+i+"</label>").join("")+"</section>";
+  }else if(exploreTab==="receitas"){
+    body="<section class='card'><h2>👩‍🍳 Receitas proteicas</h2><p class='hint'>Para quem come pouco e precisa bater a proteína. Toque no coração para favoritar.</p>"+
+    RECIPES.map((r,i)=>{const fav=db.favorites.includes(r.n);return "<h3>"+r.n+" <button class='ghost' onclick='toggleFav("+i+")'>"+(fav?"❤️":"🤍")+"</button></h3><p class='hint'>⏱ "+r.t+" · "+r.p+" g proteína · ~"+r.c+" kcal<br>"+r.d+"</p>"}).join("")+"</section>";
+  }else if(exploreTab==="graficos"){
+    body="<section class='card'><h2>📈 Gráficos</h2><h3>Glicemia (mg/dL)</h3>"+(db.glucose.length?"<canvas class='chart' id='chGlucose'></canvas>":"<p class='hint'>Sem registros.</p>")+
+    "<h3>Peso (kg)</h3>"+(db.weights.length?"<canvas class='chart' id='chWeight'></canvas>":"<p class='hint'>Sem registros.</p>")+
+    "<h3>Água — últimos 7 dias (ml)</h3><canvas class='chart' id='chWater'></canvas></section>";
+  }else{
+    body="<section class='card'><h2>🏆 Conquistas</h2><p class='hint'>Sequência atual: <b>"+streak()+" dia(s)</b></p><div class='grid'>"+
+    achievements().map(a=>"<div class='badge"+(a.ok?"":" lock")+"'><span class='e'>"+a.e+"</span><span><b>"+a.n+"</b><br><small>"+a.d+"</small></span></div>").join("")+"</div></section>";
+  }
+  return "<section class='card' style='padding-bottom:8px'><div class='chips'>"+tabs.map(t=>"<button class='chip"+(exploreTab===t[0]?" on":"")+"' onclick=\"exploreTab='"+t[0]+"';render()\">"+t[1]+"</button>").join("")+"</div></section>"+body;
+}
+function toggleShop(item,on){db.shopping[item]=on;save()}
+function toggleFav(i){const n=RECIPES[i].n;const k=db.favorites.indexOf(n);if(k>=0)db.favorites.splice(k,1);else db.favorites.push(n);save();render()}
+function achievements(){
+  const total=db.glucose.length+db.meals.length+db.activities.length+db.weights.length;
+  return [
+   {e:"🌱",n:"Primeiro registro",d:"Registre qualquer coisa",ok:total>=1},
+   {e:"🔥",n:"3 dias seguidos",d:"Sequência de 3 dias",ok:streak()>=3},
+   {e:"⭐",n:"7 dias seguidos",d:"Sequência de 7 dias",ok:streak()>=7},
+   {e:"🩸",n:"10 glicemias",d:"10 medições registradas",ok:db.glucose.length>=10},
+   {e:"💧",n:"Meta de água",d:"Bata a meta de água num dia",ok:Object.values(db.water).some(v=>v>=db.settings.waterGoal)},
+   {e:"🏃",n:"Em movimento",d:"5 atividades registradas",ok:db.activities.length>=5},
+   {e:"🍽",n:"Diário alimentar",d:"10 refeições registradas",ok:db.meals.length>=10},
+   {e:"⚖️",n:"Acompanhando o peso",d:"4 pesagens registradas",ok:db.weights.length>=4}
+  ];
+}
+function lineChart(id,points,color){
+  const c=$(id);if(!c||!points.length)return;
+  const dpr=window.devicePixelRatio||1,W=c.clientWidth||600,H=220;
+  c.width=W*dpr;c.height=H*dpr;const x=c.getContext("2d");x.scale(dpr,dpr);
+  const vals=points.map(p=>p.v),min=Math.min(...vals),max=Math.max(...vals),pad=(max-min)*0.15||10;
+  const lo=min-pad,hi=max+pad;
+  const px=i=>30+(W-50)*(points.length===1?0.5:i/(points.length-1));
+  const py=v=>H-30-(H-60)*((v-lo)/(hi-lo));
+  x.strokeStyle="#c9d6cc";x.beginPath();x.moveTo(30,10);x.lineTo(30,H-30);x.lineTo(W-20,H-30);x.stroke();
+  x.fillStyle="#64736a";x.font="12px system-ui";x.fillText(Math.round(hi),2,16);x.fillText(Math.round(lo),2,H-32);
+  x.strokeStyle=color;x.lineWidth=2.5;x.beginPath();
+  points.forEach((p,i)=>i?x.lineTo(px(i),py(p.v)):x.moveTo(px(i),py(p.v)));x.stroke();
+  x.fillStyle=color;points.forEach((p,i)=>{x.beginPath();x.arc(px(i),py(p.v),4,0,7);x.fill()});
+  x.fillStyle="#64736a";x.fillText(points[0].l,30,H-10);
+  const lastL=points[points.length-1].l;x.fillText(lastL,W-20-x.measureText(lastL).width,H-10);
+}
+function drawCharts(){
+  lineChart("chGlucose",sorted(db.glucose).slice(-14).map(g=>({v:g.value,l:fmtD(g.date).slice(0,5)})),"#147a45");
+  lineChart("chWeight",sorted(db.weights).slice(-14).map(w=>({v:w.value,l:fmtD(w.date).slice(0,5)})),"#0e7490");
+  const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=d.toISOString().slice(0,10);days.push({v:db.water[k]||0,l:fmtD(k).slice(0,5)})}
+  lineChart("chWater",days,"#2563eb");
 }
 
-const novoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+/* ===== Mais: histórico, relatório, backup, configurações ===== */
+function historyItems(){
+  let items=[];
+  db.glucose.forEach(g=>items.push({kind:"glicemia",date:g.date,time:g.time||"",text:"🩸 "+g.value+" mg/dL — "+(g.when||""),id:g.id,store:"glucose"}));
+  db.weights.forEach(w=>items.push({kind:"peso",date:w.date,time:w.time||"",text:"⚖️ "+kg(w.value),id:w.id,store:"weights"}));
+  db.meals.forEach(m=>items.push({kind:"comida",date:m.date,time:m.time||"",text:"🍽 "+m.desc+" ("+(m.calories||0)+" kcal)",id:m.id,store:"meals"}));
+  db.activities.forEach(a=>items.push({kind:"atividade",date:a.date,time:a.time||"",text:"🏃 "+a.type+" · "+a.minutes+" min",id:a.id,store:"activities"}));
+  db.glp1.forEach(x=>items.push({kind:"remedio",date:x.date,time:x.time||"",text:"💉 "+x.name+" "+(x.dose||"")+" mg · "+(x.site||""),id:x.id,store:"glp1"}));
+  return items.sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
+}
+function vMais(){
+  const filters=[["tudo","Tudo"],["glicemia","Glicemia"],["peso","Peso"],["comida","Comida"],["atividade","Atividade"],["remedio","Doses"]];
+  const items=historyItems().filter(i=>histFilter==="tudo"||i.kind===histFilter).slice(0,60);
+  const s=db.settings;
+  return "<section class='card'><h2>🕘 Histórico</h2><div class='chips'>"+filters.map(f=>"<button class='chip"+(histFilter===f[0]?" on":"")+"' onclick=\"histFilter='"+f[0]+"';render()\">"+f[1]+"</button>").join("")+"</div>"+
+  listHTML(items,i=>"<li><span>"+esc(i.text)+"<small>"+fmtD(i.date)+" "+i.time+"</small></span>"+delBtn(i.store,i.id)+"</li>")+"</section>"+
 
-$("form-glicemia").addEventListener("submit", (e) => {
-  e.preventDefault();
-  const valor = numero($("glicemia-valor").value);
-  if (!Number.isFinite(valor) || valor < 20 || valor > 600) return alert("Confira o valor da glicemia.");
-  estado.glicemia.push({ id: novoId(), valor: Math.round(valor), data: $("glicemia-data").value });
-  salvar(); e.target.reset(); $("glicemia-data").value = agoraLocal(); renderizar();
-});
+  "<section class='card'><h2>🩺 Relatório para o médico</h2><p class='hint'>Resumo dos seus registros para mostrar ou enviar na consulta.</p>"+
+  "<div class='row'><button onclick='showReport()'>Gerar relatório</button><button class='secondary' onclick='copyReport()'>Copiar</button><button class='secondary' onclick='downloadReport()'>Baixar</button></div>"+
+  "<div id='reportBox'></div></section>"+
 
-$("form-peso").addEventListener("submit", (e) => {
-  e.preventDefault();
-  const valor = numero($("peso-valor").value);
-  if (!Number.isFinite(valor) || valor < 20 || valor > 400) return alert("Confira o peso.");
-  estado.peso.push({ id: novoId(), valor, data: $("peso-data").value });
-  salvar(); e.target.reset(); $("peso-data").value = hoje(); renderizar();
-});
+  "<section class='card'><h2>💾 Backup</h2><p class='hint'>Exporte seus dados em arquivo e guarde em local seguro. Para restaurar, importe o arquivo. O backup contém dados de saúde — não compartilhe com desconhecidos.</p>"+
+  "<div class='row'><button onclick='exportBackup()'>Exportar backup</button>"+
+  "<label style='flex:1'>Importar backup<input type='file' accept='application/json,.json' onchange='importBackup(this)'></label></div></section>"+
 
-document.querySelectorAll("[data-agua]").forEach((botao) => {
-  botao.addEventListener("click", () => {
-    const dia = hoje();
-    estado.agua[dia] = Math.max(0, (Number(estado.agua[dia]) || 0) + Number(botao.dataset.agua));
-    salvar(); renderizar();
-  });
-});
+  "<section class='card'><h2>⚙️ Configurações</h2>"+
+  "<form onsubmit='return saveSettings(event)'>"+
+  "<label>Nome<input id='setName' value=\""+esc(db.profile.name||"")+"\"></label>"+
+  "<label>Peso meta (kg)<input id='setGoalW' type='number' step='0.1' value='"+(db.profile.goalWeight||"")+"'></label>"+
+  "<label>Meta de água (ml)<input id='setWater' type='number' min='500' step='50' value='"+s.waterGoal+"'></label>"+
+  "<label>Meta de proteína (g)<input id='setProt' type='number' min='10' value='"+s.proteinGoal+"'></label>"+
+  "<label>Meta de calorias (kcal)<input id='setCal' type='number' min='800' step='50' value='"+s.calGoal+"'></label>"+
+  "<label>Unidade de peso<select id='setUnits'><option value='kg'"+(s.units==="kg"?" selected":"")+">kg</option><option value='lb'"+(s.units==="lb"?" selected":"")+">lb</option></select></label>"+
+  "<label>Tema<select id='setTheme'><option value='light'"+(s.theme==="light"?" selected":"")+">Claro</option><option value='dark'"+(s.theme==="dark"?" selected":"")+">Escuro</option></select></label>"+
+  "<label>Texto grande<select id='setLarge'><option value='0'"+(!s.large?" selected":"")+">Não</option><option value='1'"+(s.large?" selected":"")+">Sim</option></select></label>"+
+  "<button class='wide'>Salvar configurações</button></form>"+
+  "<h3>Acesso</h3><div class='row'><button class='secondary' onclick='changePass()'>Trocar senha</button><button class='secondary' onclick='logout()'>Sair</button></div>"+
+  "<h3>Zona de perigo</h3><button class='danger' onclick='wipeAll()'>Apagar todos os dados deste aparelho</button>"+
+  "<p class='hint' style='margin-top:14px'>Vida Leve é um diário de saúde pessoal. Não substitui diagnóstico, tratamento ou orientação de profissionais de saúde. Em emergência, procure atendimento imediato.</p></section>";
+}
+function reportText(){
+  const g=sorted(db.glucose),w=sorted(db.weights);
+  const avg=a=>a.length?Math.round(a.reduce((s,x)=>s+x,0)/a.length):0;
+  const inRange=g.length?Math.round(g.filter(x=>x.value>=70&&x.value<=180).length/g.length*100):0;
+  const lines=["RELATÓRIO VIDA LEVE — "+fmtD(today()),"Nome: "+(db.profile.name||"-"),
+  "Objetivo: "+(db.profile.goal||"-")+" | Tratamento informado: "+(db.profile.phase||"-"),""];
+  lines.push("GLICEMIA: "+g.length+" registros"+(g.length?(", média "+avg(g.map(x=>x.value))+" mg/dL, "+inRange+"% entre 70–180 mg/dL, última "+g[g.length-1].value+" mg/dL em "+fmtD(g[g.length-1].date)):""));
+  lines.push("PESO: "+(w.length?(kg(w[w.length-1].value)+" em "+fmtD(w[w.length-1].date)+(w.length>1?(", variação total "+(w[w.length-1].value-w[0].value).toFixed(1).replace(".",",")+" kg"):"")):"sem registro")+(db.profile.goalWeight?(" | meta "+kg(db.profile.goalWeight)):""));
+  lines.push("REMÉDIOS: "+(db.meds.length?db.meds.map(m=>m.name+" "+(m.dose||"")).join("; "):"nenhum cadastrado"));
+  lines.push("DOSES GLP-1: "+db.glp1.length+(db.glp1.length?(", última "+sorted(db.glp1)[db.glp1.length-1].name+" "+(sorted(db.glp1)[db.glp1.length-1].dose||"")+" mg em "+fmtD(sorted(db.glp1)[db.glp1.length-1].date)):""));
+  const meas=Object.entries(db.measures);lines.push("MEDIDAS: "+(meas.length?meas.map(([k,v])=>k+" "+v.value+" cm").join("; "):"sem registro"));
+  lines.push("ATIVIDADES: "+db.activities.length+" registros, "+db.activities.reduce((s,a)=>s+(+a.minutes||0),0)+" min no total");
+  lines.push("","Gerado pelo aplicativo Vida Leve (dados registrados pelo próprio usuário).");
+  return lines.join("\n");
+}
+function showReport(){$("reportBox").innerHTML="<pre>"+esc(reportText())+"</pre>"}
+function copyReport(){navigator.clipboard&&navigator.clipboard.writeText(reportText()).then(()=>toast("Relatório copiado ✔"),()=>toast("Não foi possível copiar"))}
+function download(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:type||"text/plain"}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function downloadReport(){download("vida-leve-relatorio.txt",reportText())}
+function exportBackup(){download("vida-leve-backup-"+today()+".json",JSON.stringify(db,null,2),"application/json");toast("Backup exportado ✔")}
+function importBackup(input){
+  const f=input.files&&input.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{try{const data=JSON.parse(r.result);
+    if(!data||typeof data!=="object"||!("glucose" in data))throw new Error("formato");
+    if(!confirm("Importar vai substituir os dados atuais deste aparelho. Continuar?"))return;
+    db=Object.assign(blank(),data);db.settings=Object.assign(blank().settings,db.settings||{});save();render();toast("Backup importado ✔");
+  }catch(e){toast("Arquivo de backup inválido")}};
+  r.readAsText(f);
+}
+function saveSettings(e){e.preventDefault();
+  db.profile.name=$("setName").value.trim();db.profile.goalWeight=parseFloat($("setGoalW").value)||null;
+  db.settings.waterGoal=+$("setWater").value||2500;db.settings.proteinGoal=+$("setProt").value||90;
+  db.settings.calGoal=+$("setCal").value||1800;db.settings.units=$("setUnits").value;
+  db.settings.theme=$("setTheme").value;db.settings.large=$("setLarge").value==="1";
+  save();render();toast("Configurações salvas ✔");return false}
+function changePass(){
+  const cur=prompt("Senha atual:");if(cur===null)return;
+  if(!db.user||hash(cur)!==db.user.pass){toast("Senha atual incorreta");return}
+  const nw=prompt("Nova senha (mínimo 4 caracteres):");if(!nw||nw.length<4){toast("Senha muito curta");return}
+  db.user.pass=hash(nw);save();toast("Senha trocada ✔");
+}
+function wipeAll(){
+  if(!confirm("Apagar TODOS os dados do Vida Leve neste aparelho? Isso não tem volta."))return;
+  if(!confirm("Tem certeza mesmo? Exporte um backup antes se quiser guardar."))return;
+  localStorage.removeItem(KEY);sessionStorage.removeItem("vlSession");location.reload();
+}
 
-$("form-remedio").addEventListener("submit", (e) => {
-  e.preventDefault();
-  const nome = $("remedio-nome").value.trim();
-  if (!nome) return;
-  estado.remedios.push({
-    id: novoId(), nome,
-    dose: $("remedio-dose").value.trim(),
-    horario: $("remedio-horario").value,
-    tomadoEm: ""
-  });
-  salvar(); e.target.reset(); renderizar();
-});
-
-$("form-medida").addEventListener("submit", (e) => {
-  e.preventDefault();
-  const valor = numero($("medida-valor").value);
-  if (!Number.isFinite(valor) || valor < 10 || valor > 300) return alert("Confira a medida.");
-  estado.medidas.push({ id: novoId(), tipo: $("medida-tipo").value, valor, data: $("medida-data").value });
-  salvar(); $("medida-valor").value = ""; renderizar();
-});
-
-document.addEventListener("click", (e) => {
-  const botao = e.target.closest("[data-excluir]");
-  if (!botao) return;
-  const colecao = botao.dataset.excluir;
-  if (!Array.isArray(estado[colecao])) return;
-  estado[colecao] = estado[colecao].filter((i) => i.id !== botao.dataset.id);
-  salvar(); renderizar();
-});
-
-document.addEventListener("change", (e) => {
-  const caixa = e.target.closest("[data-remedio]");
-  if (!caixa) return;
-  const remedio = estado.remedios.find((i) => i.id === caixa.dataset.remedio);
-  if (!remedio) return;
-  remedio.tomadoEm = caixa.checked ? hoje() : "";
-  salvar(); renderizar();
-});
-
-$("glicemia-data").value = agoraLocal();
-$("peso-data").value = hoje();
-$("medida-data").value = hoje();
-renderizar();
+/* ===== Início do app ===== */
+applySettings();
+if(!db.profile.done||!db.user){onboarding()}
+else if(sessionStorage.getItem("vlSession")!=="1"){loginScreen();renderNav()}
+else{render()}
+if(db.profile.done&&db.user&&sessionStorage.getItem("vlSession")==="1")render();
 </script>
 </body>
 </html>
