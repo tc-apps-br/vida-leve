@@ -23,24 +23,25 @@ jobs:
           cp extraido/conftest.py extraido/requirements.txt extraido/.env.example extraido/.gitignore .
           cp extraido/README.md README-appium.md
           find tests pages -type f | sort | tee relatorio/arquivos.txt
-      - name: Contador anonimo de usuarios e ids de teste
+      - name: Contador anonimo e ids web dos bots
         run: |
           python3 - <<'PY'
           import pathlib
           p=pathlib.Path('index.html'); s=p.read_text()
-          s=s.replace('onclick="doLogin()"', 'id="botao_entrar" onclick="doLogin()"', 1)
+          s=s.replace('<button class="wide">Entrar</button>', '<button id="botao_entrar" class="wide">Entrar</button>', 1)
+          s=s.replace('<div class="alert"></div>', '<div id="mensagem_erro" class="alert"></div>', 1)
           if 'contador_usuarios' not in s:
               bloco='''<div id="contador_usuarios" style="position:fixed;bottom:8px;left:0;right:0;text-align:center;font-size:12px;opacity:.75;pointer-events:none;z-index:9999"></div><script>(function(){var k='vl_usuario_contado',base='https://abacus.jasoncameron.dev/',path='tc-apps-br-vida-leve/usuarios-anonimos';var novo=!localStorage.getItem(k)&&!navigator.webdriver;fetch(base+(novo?'hit/':'get/')+path).then(function(r){return r.json()}).then(function(d){if(novo)localStorage.setItem(k,'1');var el=document.getElementById('contador_usuarios');if(el&&d&&typeof d.value==='number')el.textContent='Usuarios anonimos: '+d.value.toLocaleString('pt-BR');}).catch(function(){});})();</script>'''
               s=s.replace('</body>', bloco+'</body>', 1)
           p.write_text(s)
-          print('contador_usuarios' in s, 'botao_entrar' in s)
+          print('contador_usuarios' in s, 'botao_entrar' in s, 'mensagem_erro' in s, 'liUser' in s, 'liPass' in s)
           PY
-      - name: Commitar arquivos soltos e contador
+      - name: Commitar arquivos soltos, contador e ids
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add tests pages conftest.py requirements.txt .env.example .gitignore README-appium.md index.html
-          git diff --cached --quiet || git commit -m "feat: contador anonimo de usuarios"
+          git diff --cached --quiet || git commit -m "fix: ids web dos bots no login"
           git push
       - name: Publicar relatorio
         if: always()
