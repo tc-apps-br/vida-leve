@@ -1,0 +1,88 @@
+name: Bots Teste Appium
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/bots-teste.yml'
+      - 'tests/**'
+      - 'pages/**'
+      - 'conftest.py'
+      - 'requirements.txt'
+permissions:
+  contents: read
+env:
+  APP_URL: https://tc-apps-br.github.io/vida-leve/
+  PLATFORM: Android
+  APPIUM_URL: http://127.0.0.1:4723
+  APPIUM_SERVER: http://127.0.0.1:4723
+  USER_TEST: ${{ secrets.USER_TEST || 'teste@vida.com' }}
+  PASS_TEST: ${{ secrets.PASS_TEST || '123456' }}
+  APP_PACKAGE: ${{ secrets.APP_PACKAGE }}
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Instalar dependencias Python
+        run: pip install -r requirements.txt
+      - name: Adaptar bots para APP_URL web
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          p=pathlib.Path('conftest.py'); s=p.read_text()
+          s=s.replace('d=webdriver.Remote', 'o.browser_name="Chrome"\n    o.set_capability("appium:chromedriverAutodownload", True)\n    d=webdriver.Remote', 1)
+          s=s.replace('yield d', 'd.get(os.environ["APP_URL"])\n    yield d', 1)
+          p.write_text(s)
+          p=pathlib.Path('pages/app_page.py'); s=p.read_text()
+          s='from selenium.webdriver.common.by import By\n'+s
+          s=s.replace('return WebDriverWait(self.d,15).until(EC.presence_of_element_located((AppiumBy.ACCESSIBILITY_ID,i)))', 'try:\n            return WebDriverWait(self.d,15).until(EC.presence_of_element_located((AppiumBy.ACCESSIBILITY_ID,i)))\n        except Exception:\n            return WebDriverWait(self.d,15).until(EC.presence_of_element_located((By.ID,i)))', 1)
+          p.write_text(s)
+          PY
+          python3 -m py_compile conftest.py pages/app_page.py
+          echo "APP_URL=$APP_URL" | tee relatorio-resumo.txt
+          curl -I -L --max-time 30 "$APP_URL" | tee -a relatorio-resumo.txt || true
+      - name: Instalar Appium e driver UiAutomator2
+        run: |
+          npm install -g appium@2.11.3
+          appium driver install uiautomator2
+      - name: Habilitar KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Executar bots no emulador Android
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          script: |
+            appium --allow-insecure=uiautomator2:chromedriver_autodownload > appium.log 2>&1 &
+            sleep 10
+            pytest -v --html=relatorio.html --self-contained-html; code=$?; echo "pytest exit $code" >> relatorio-resumo.txt; exit $code
+      - name: Resumo do relatorio
+        if: always()
+        run: |
+          cat relatorio-resumo.txt || true
+          ls -la relatorio.html screenshots 2>/dev/null || true
+          tail -n 50 appium.log || true
+      - name: Publicar relatorio dos bots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-bots
+          path: |
+            relatorio.html
+            relatorio-resumo.txt
+            screenshots/
+            appium.log
+          if-no-files-found: ignore
